@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark" data-pal="1">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GDPR Security Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500;1,700&family=Golos+Text:wght@400;600;700&family=Marck+Script&display=swap" rel="stylesheet">
+<style>
+/* ===== ПАЛИТРЫ (из референсов) ===== */
+html,html[data-pal="1"]{--p1:#432F2E;--p2:#C3DAE8;--p3:#FEEFB6}
+html[data-pal="2"]{--p1:#4A1128;--p2:#AEB4DC;--p3:#FFEDD5}
+html[data-pal="3"]{--p1:#3E2624;--p2:#F3C9D5;--p3:#F7F0E6}
+html[data-pal="4"]{--p1:#BF7E46;--p2:#97C6E0;--p3:#FBEDD9}
+html[data-pal="5"]{--p1:#655A7C;--p2:#AC92C1;--p3:#FDF1E3}
+:root{--fl:#67d1ff;--display:'Playfair Display',Georgia,serif;--text:'Golos Text',system-ui,sans-serif;--hand:'Marck Script','Segoe Script',cursive;--stage:color-mix(in srgb,var(--p1) 20%,#04030a)}
+html[data-theme="dark"]{
+ --bg:color-mix(in srgb,var(--p1) 32%,#06050a);--surf:color-mix(in srgb,color-mix(in srgb,var(--p1) 55%,#08060c) 72%,transparent);
+ --ink:color-mix(in srgb,var(--p3) 90%,#fff);--mute:color-mix(in srgb,var(--ink) 58%,var(--bg));--hi:var(--fl);--acc:var(--p2);
+ --line:color-mix(in srgb,var(--p2) 30%,transparent);--btn:var(--p2);--onbtn:color-mix(in srgb,var(--p1) 40%,#05040a);
+ --d1:color-mix(in srgb,var(--p1) 70%,#0a0810);--d2:color-mix(in srgb,var(--p1) 40%,#05040a);--ond:var(--ink);
+ --m:color-mix(in srgb,var(--p2) 18%,transparent);--onm:var(--p2);--inp:color-mix(in srgb,var(--bg) 70%,#000);
+ --okb:rgba(103,209,255,.16);--okf:#8fdcff;--wb:rgba(255,214,140,.16);--wf:#ffd68c;--eb:rgba(255,120,150,.18);--ef:#ff9db4;--str:#ff7a9c;
+ --shadow:0 18px 44px rgba(0,0,0,.45);--glow1:color-mix(in srgb,var(--p2) 17%,transparent);--glow2:rgba(103,209,255,.1)}
+html[data-theme="light"]{
+ --bg:color-mix(in srgb,var(--p3) 62%,#fff);--surf:rgba(255,255,255,.6);
+ --ink:color-mix(in srgb,var(--p1) 38%,#000);--mute:color-mix(in srgb,var(--ink) 66%,var(--bg));--acc:color-mix(in srgb,var(--p1) 80%,#000);--hi:var(--acc);
+ --line:color-mix(in srgb,var(--p1) 26%,transparent);--btn:color-mix(in srgb,var(--p1) 80%,#000);--onbtn:var(--bg);
+ --d1:color-mix(in srgb,var(--p1) 85%,#000);--d2:color-mix(in srgb,var(--p1) 55%,#000);--ond:color-mix(in srgb,var(--p3) 85%,#fff);
+ --m:var(--p2);--onm:var(--ink);--inp:rgba(255,255,255,.78);
+ --okb:#d3eaf5;--okf:#0f4d69;--wb:#f4e2b8;--wf:#6e4216;--eb:#f5cdd6;--ef:#7a1f3d;--str:#c23a5b;
+ --shadow:0 12px 30px color-mix(in srgb,var(--p1) 22%,transparent);--glow1:color-mix(in srgb,var(--p2) 45%,transparent);--glow2:color-mix(in srgb,var(--p2) 22%,transparent)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:var(--text);color:var(--ink);display:flex;flex-direction:column;overflow:hidden;background-color:var(--bg);transition:background-color .4s,color .4s;
+ background-image:radial-gradient(ellipse 60% 50% at 12% 0%,var(--glow1),transparent),radial-gradient(ellipse 50% 50% at 92% 100%,var(--glow2),transparent)}
+html[data-theme="light"] body{background-image:radial-gradient(ellipse 60% 50% at 12% 0%,var(--glow1),transparent),radial-gradient(ellipse 50% 50% at 92% 100%,var(--glow2),transparent),repeating-linear-gradient(90deg,transparent 0 38px,color-mix(in srgb,var(--p1) 7%,transparent) 38px 40px)}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:300;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+html[data-theme="dark"] body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:299;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55))}
+:focus-visible{outline:2px solid var(--hi);outline-offset:3px}
+button,input,select{font-family:inherit}
+#bgCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.top,main{position:relative;z-index:1}
+body.locked .top,body.locked main,body.locked #bgCanvas{display:none}
+/* шапка */
+.top{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:12px 28px;border-bottom:1px solid var(--line);backdrop-filter:blur(12px);background:color-mix(in srgb,var(--bg) 55%,transparent)}
+.logo{font:italic 700 1.7rem var(--display);white-space:nowrap;color:var(--hi)}
+html[data-theme="dark"] .logo{text-shadow:0 0 16px color-mix(in srgb,var(--fl) 60%,transparent)}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:99px;cursor:pointer;border:1px solid transparent;background:transparent;color:var(--mute);font:600 .8rem var(--text);transition:.2s}
+nav button:hover{color:var(--ink);border-color:var(--line)}
+nav button.active{background:var(--btn);color:var(--onbtn)}
+.cnt{min-width:22px;padding:1px 7px;border-radius:99px;background:var(--m);color:var(--onm);font-size:.68rem;text-align:center}
+nav button.active .cnt{background:var(--onbtn);color:var(--btn)}
+.tools{margin-left:auto;display:flex;align-items:center;gap:12px}
+.stamp{font-size:.7rem;color:var(--mute)}
+.pals{display:flex;gap:7px}
+.pal{width:20px;height:20px;border-radius:50%;border:none;cursor:pointer;padding:0}
+.pal.on{outline:2px solid var(--hi);outline-offset:2px}
+.ibtn{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;display:grid;place-items:center;transition:.2s}
+.ibtn:hover{border-color:var(--hi);color:var(--hi)}
+.ibtn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+html[data-theme="dark"] .i-moon,html[data-theme="light"] .i-sun{display:none}
+main{flex:1;min-height:0;overflow-y:auto}
+.view{display:none}.view.active{display:block;animation:fade .35s ease-out}
+keyframes fade{from{opacity:0}to{opacity:1}}
+.page{max-width:1180px;margin:0 auto;padding:30px 28px 64px}
+.page h1{font:italic 700 clamp(2.2rem,4.6vw,3.5rem)/1.05 var(--display);margin-bottom:24px;color:var(--ink)}
+.card{padding:24px;border-radius:22px;background:var(--surf);border:1px solid var(--line);box-shadow:var(--shadow);backdrop-filter:blur(8px);margin-bottom:22px}
+.card h2{font:italic 500 1.45rem var(--display);margin-bottom:16px}
+.chips{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+.chip{display:flex;align-items:baseline;gap:10px;padding:10px 22px;border-radius:99px;border:1px solid var(--line);background:var(--surf);backdrop-filter:blur(8px)}
+.chip b{font:italic 700 1.8rem var(--display);color:var(--hi)}.chip span{font-size:.74rem;color:var(--mute)}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-bottom:24px}
+.tile{padding:20px 26px}
+.tile .k{font-weight:600;font-size:.76rem;opacity:.85}
+.tile .n{margin:6px 0 4px;font:italic 700 2.6rem/1.1 var(--display)}
+.tile .n.sm{font-size:1.3rem;padding-top:10px}.tile .s{font-size:.72rem;opacity:.8}
+.t-dark{background:linear-gradient(135deg,var(--d1),var(--d2));color:var(--ond);border-radius:26px 6px 26px 6px;box-shadow:var(--shadow)}
+.t-mid{background:var(--m);color:var(--onm);border:1px solid var(--line);border-radius:6px 26px 6px 26px}
+.status-badge{display:inline-block;padding:4px 12px;border-radius:99px;font:700 .7rem var(--text);vertical-align:middle}
+.status-ok{background:var(--okb);color:var(--okf)}.status-warn{background:var(--wb);color:var(--wf)}.status-err{background:var(--eb);color:var(--ef)}
+.tbl{overflow-x:auto;border-radius:18px;border:1px solid var(--line);background:var(--surf)}
+table{width:100%;border-collapse:collapse;min-width:520px}
+th,td{padding:13px 17px;text-align:left;font-size:.8rem}
+th{background:var(--m);color:var(--onm);font-weight:700}
+td{border-top:1px solid var(--line);line-height:1.5;word-break:break-word}
+tbody tr:hover{background:var(--m)}
+td.empty{text-align:center;padding:38px 16px;font-style:italic;color:var(--mute)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}.cols .card{margin-bottom:0}
+.lbl{display:block;font:italic 500 1rem var(--display);margin:0 0 9px}
+.zm-select{width:100%;padding:13px 19px;margin-bottom:18px;border:1px solid var(--line);border-radius:99px;background:var(--inp);color:var(--ink);font:400 .86rem var(--text);cursor:pointer}
+input.zm-select{cursor:text}
+.btn{width:100%;padding:15px 26px;border:none;border-radius:99px;background:var(--btn);color:var(--onbtn);font:700 .9rem var(--text);cursor:pointer;transition:.2s}
+html[data-theme="dark"] .btn:hover:not(:disabled){box-shadow:0 0 24px color-mix(in srgb,var(--fl) 45%,transparent)}
+.btn:hover:not(:disabled){filter:brightness(1.07)}.btn:disabled{opacity:.4;cursor:not-allowed}
+.upload-area{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:28px 18px;margin-bottom:18px;border:1.5px dashed var(--hi);border-radius:8px 28px 8px 28px;background:var(--m);cursor:pointer}
+.upload-area svg{width:30px;height:30px;fill:none;stroke:var(--hi);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.upload-area strong{font-size:.84rem}.upload-area p{font-size:.76rem;color:var(--mute);word-break:break-all}
+#videoInput{display:none}#status{margin-top:16px;min-height:28px}
+#resultEmpty{display:grid;place-content:center;min-height:300px;padding:24px;text-align:center;border:1.5px dashed var(--line);border-radius:28px 8px 28px 8px;font-style:italic;font-size:.84rem;color:var(--mute);line-height:1.7}
+#resultArea{display:none}#resultArea video{display:block;width:100%;max-height:460px;border-radius:8px 28px 8px 28px;background:#000}
+.spin{animation:spin 1s linear infinite}@keyframes spin{100%{transform:rotate(360deg)}}
+/* эфир */
+#view-live.active{display:flex;gap:22px;height:100%;padding:20px 28px 26px}
+.stage{position:relative;flex:1;min-width:0;min-height:280px;border-radius:18px;overflow:hidden;background:var(--stage);box-shadow:var(--shadow),0 0 0 1px var(--line)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.stage::after{content:'';position:absolute;inset:14px;pointer-events:none;z-index:3;--c:var(--fl);background:linear-gradient(var(--c),var(--c)) 0 0/26px 2px,linear-gradient(var(--c),var(--c)) 0 0/2px 26px,linear-gradient(var(--c),var(--c)) 100% 0/26px 2px,linear-gradient(var(--c),var(--c)) 100% 0/2px 26px,linear-gradient(var(--c),var(--c)) 0 100%/26px 2px,linear-gradient(var(--c),var(--c)) 0 100%/2px 26px,linear-gradient(var(--c),var(--c)) 100% 100%/26px 2px,linear-gradient(var(--c),var(--c)) 100% 100%/2px 26px;background-repeat:no-repeat;opacity:.85}
+.badge-live{position:absolute;z-index:4;top:26px;left:28px;display:inline-flex;align-items:center;gap:9px;padding:7px 16px;border-radius:99px;background:rgba(6,5,15,.7);color:#9aeaff;font-weight:700;font-size:.74rem;border:1px solid rgba(103,209,255,.4)}
+.badge-live i{width:8px;height:8px;border-radius:50%;background:#ff7a9c;animation:pulse 1.8s infinite}
+keyframes pulse{50%{opacity:.25}}
+.fs{position:absolute;z-index:4;right:28px;bottom:28px;width:42px;height:42px;border-radius:50%;border:1px solid rgba(103,209,255,.45);background:rgba(6,5,15,.7);color:#9aeaff;cursor:pointer;display:grid;place-items:center}
+.fs svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.stream-off{display:none;position:absolute;inset:0;z-index:2;place-content:center;text-align:center;padding:24px;background:var(--stage);color:#e9e6fa;font-size:.86rem;line-height:1.8}
+.stream-off b{display:block;font:italic 500 1.7rem var(--display);color:var(--p2);margin-bottom:8px}
+.stream-off code{background:rgba(255,255,255,.12);padding:2px 8px;border-radius:6px;font-size:.85em}
+.auth{flex:none;width:340px;align-self:flex-start;margin-bottom:0}
+.auth .zm-select{margin-bottom:12px}#unlockStatus{margin-top:14px;min-height:28px}
+/* honeypot */
+.cv{position:relative;border-radius:20px;overflow:hidden;background:var(--stage);border:1px solid var(--line);box-shadow:var(--shadow);margin-bottom:22px}
+.cv canvas{display:block;width:100%;height:480px}
+.hpside{position:absolute;top:16px;right:16px;width:260px;padding:16px;border-radius:16px;background:rgba(8,8,20,.55);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.12);color:#e9eefc}
+.hpside .st{display:flex;justify-content:space-between;align-items:baseline;padding:5px 0;font-size:.74rem;color:#aab6d6;border-bottom:1px dashed rgba(255,255,255,.14)}
+.hpside .st b{font:italic 700 1.3rem var(--display);color:#8fdcff}
+.iprow{padding:8px 10px;border-radius:12px;display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;font-size:.76rem}
+.iprow:hover{background:rgba(255,255,255,.08)}.iprow b{font-weight:600;word-break:break-all}
+.bar{grid-column:1/-1;height:4px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--p2),#67d1ff);border-radius:99px}
+.noip{padding:18px 6px;text-align:center;font-style:italic;color:#aab6d6;font-size:.78rem}
+.tip{position:absolute;z-index:5;display:none;max-width:250px;padding:10px 14px;border-radius:12px;background:rgba(8,8,20,.9);color:#e9eefc;border:1px solid var(--fl);font-size:.74rem;line-height:1.55;pointer-events:none}
+.tip b{display:block;font:italic 500 .95rem var(--display);margin-bottom:2px}
+/* vault: бирки */
+.secrets{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:22px}
+.secret{position:relative;padding:42px 22px 22px;border-radius:8px 8px 24px 24px;background:var(--surf);border:1px solid var(--line);box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.secret:nth-child(odd){transform:rotate(-1.6deg)}.secret:nth-child(even){transform:rotate(1.2deg)}
+.secret::before{content:'';position:absolute;top:14px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--bg);border:2px solid var(--hi)}
+.secret svg{width:26px;height:26px;fill:none;stroke:var(--hi);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.secret b{font:italic 500 1.2rem var(--display);word-break:break-word}.secret span.u{font-size:.74rem;color:var(--mute)}
+.none{grid-column:1/-1;padding:40px 10px;text-align:center;font-style:italic;color:var(--mute)}
+/* YARA: окно сканера */
+.yscan{border-radius:16px;overflow:hidden;background:var(--stage);border:1px solid var(--line);box-shadow:var(--shadow)}
+.ybar{display:flex;align-items:center;gap:7px;padding:11px 16px;background:rgba(255,255,255,.06);border-bottom:1px solid rgba(255,255,255,.1);color:#aab6d6;font:600 .74rem var(--text)}
+.ybar i{width:10px;height:10px;border-radius:50%;background:var(--p2);opacity:.8}.ybar i:nth-child(2){background:#67d1ff}.ybar i:nth-child(3){background:#ff7a9c}
+.ybar span{margin-left:10px}.ybar em{margin-left:auto;font-style:normal;color:#67d1ff}
+.ybody{position:relative;overflow:hidden;min-height:190px;padding:22px}
+.hexbg{position:absolute;left:0;right:0;top:0;margin:0;white-space:pre;font:11px/1.7 ui-monospace,Menlo,Consolas,monospace;color:rgba(103,209,255,.14);animation:hexup 34s linear infinite;pointer-events:none}
+keyframes hexup{to{transform:translateY(-50%)}}
+.ygrid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.ytile{position:relative;padding:18px 16px 16px;border-radius:6px;border:1px solid rgba(255,255,255,.14);background:rgba(8,10,24,.55);backdrop-filter:blur(3px);color:#e9eefc;opacity:.5;animation:ylit 6s linear infinite;animation-delay:var(--d,0s)}
+.ytile svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;margin-bottom:10px}
+.ytile .f{font-weight:600;font-size:.78rem;word-break:break-all;line-height:1.4}
+.ytile .r{position:absolute;top:10px;right:-8px;padding:3px 10px;border-radius:3px;background:#ff7a9c;color:#2a0a14;font:700 .64rem var(--text);word-break:break-all;max-width:70%;transform:rotate(5deg);opacity:0;animation:yrule 6s linear infinite;animation-delay:var(--d,0s)}
+keyframes ylit{0%{opacity:.5;transform:none}4%{opacity:1;border-color:#67d1ff;box-shadow:0 0 22px rgba(103,209,255,.5);transform:scale(1.05)}9%,70%{opacity:1;border-color:#67d1ff;box-shadow:0 0 14px rgba(103,209,255,.3);transform:none}78%,100%{opacity:.5;box-shadow:none;transform:none}}
+keyframes yrule{0%,2%{opacity:0;transform:rotate(5deg) scale(1.6)}6%,70%{opacity:1;transform:rotate(5deg) scale(1)}78%,100%{opacity:0}}
+.scanline{position:absolute;z-index:2;top:0;bottom:0;left:0;width:110px;margin-left:-110px;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(103,209,255,.28));border-right:2px solid #67d1ff;box-shadow:6px 0 24px rgba(103,209,255,.6);animation:sweep 6s linear infinite}
+keyframes sweep{0%{left:0;opacity:1}90%{left:100%;opacity:1}100%{left:100%;opacity:0}}
+.ymsg{position:relative;z-index:1;padding:56px 10px;text-align:center;font-style:italic;color:#e9eefc;opacity:.85;font-size:.84rem}
+/* ML журнал */
+.tl{list-style:none;position:relative;padding-left:22px}
+.tl::before{content:'';position:absolute;left:5px;top:8px;bottom:8px;width:1px;background:var(--line)}
+.tl li{position:relative;display:grid;grid-template-columns:130px 1fr;gap:18px;padding:14px 0;align-items:start}
+.tl li::before{content:'';position:absolute;left:-22px;top:19px;width:11px;height:11px;border-radius:50%;background:var(--bg);border:2px solid var(--str)}
+.tl .tm{font:italic 500 1rem var(--display);color:var(--hi)}.tl .dt{margin-top:8px;font-size:.8rem;line-height:1.6}
+/* доска расследования */
+.board{position:relative;padding:36px 26px 28px;border-radius:24px;border:1px solid var(--line);margin-bottom:24px;background:var(--surf);box-shadow:var(--shadow)}
+html[data-theme="dark"] .board{background:radial-gradient(circle at 1px 1px,color-mix(in srgb,var(--p2) 20%,transparent) 1px,transparent 0) 0 0/22px 22px,var(--surf)}
+.board svg.strings{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;overflow:visible}
+.board svg path{fill:none;stroke:var(--str);stroke-width:1.6;opacity:.85}
+.pinned{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.note{position:relative;padding:22px 20px 18px;border-radius:4px;background:color-mix(in srgb,var(--bg) 85%,var(--p2));border:1px solid var(--line);box-shadow:var(--shadow)}
+.note:nth-child(odd){transform:rotate(-1.4deg)}.note:nth-child(even){transform:rotate(1.1deg)}
+.note .pin{position:absolute;top:-7px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--str);box-shadow:0 0 10px var(--str),inset -2px -2px 0 rgba(0,0,0,.25);z-index:3}
+.note .k{font:1.15rem var(--hand);color:var(--mute)}
+.note .n{margin:4px 0 2px;font:italic 700 2.3rem/1.1 var(--display)}.note .s{font-size:.72rem;color:var(--mute)}
+.meter{margin-top:10px;height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--p2),var(--fl));transition:width .8s}
+.meter i.hot{background:linear-gradient(90deg,#ffd68c,#ff7a9c)}
+.rows{list-style:none}
+.rows li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px dashed var(--line);font-size:.82rem}
+.rows li span.sub{display:block;font-size:.7rem;color:var(--mute);margin-top:2px}
+/* вход */
+#login{position:fixed;inset:0;z-index:400;display:none;place-items:center;padding:20px;background:var(--bg);background-image:radial-gradient(ellipse 55% 50% at 50% 40%,var(--glow1),transparent),radial-gradient(ellipse 50% 50% at 80% 100%,var(--glow2),transparent)}
+body.locked #login{display:grid}
+#loginCanvas{position:absolute;inset:0;width:100%;height:100%}
+.lcard{position:relative;z-index:2;width:100%;max-width:400px;padding:40px 34px 30px;border-radius:26px;background:var(--surf);border:1px solid var(--line);box-shadow:var(--shadow);backdrop-filter:blur(14px)}
+html[data-theme="dark"] .lcard{box-shadow:0 0 60px color-mix(in srgb,var(--fl) 18%,transparent),0 20px 50px rgba(0,0,0,.6)}
+.lcard h1{font:italic 700 2.3rem var(--display);color:var(--hi);margin-bottom:24px}
+.lcard .zm-select{margin-bottom:14px}#loginErr{min-height:30px;margin-top:14px;text-align:center}
+.ltools{position:absolute;top:20px;right:20px;z-index:3;display:flex;align-items:center;gap:12px}
+media (max-width:900px){.pinned{grid-template-columns:1fr 1fr}.cols{grid-template-columns:1fr}#view-live.active{flex-direction:column;height:auto}.stage{flex:none;min-height:0;aspect-ratio:16/9}.auth{width:100%;align-self:stretch}}
+media (max-width:760px){.hpside{position:static;width:auto;border-radius:0}.cv canvas{height:360px}}
+media (max-width:700px),(max-height:560px){body{height:auto;min-height:100vh;overflow:auto}main{overflow:visible}.top{padding:12px 16px;gap:10px}.stamp{display:none}nav button{padding:8px 13px;font-size:.76rem}.page{padding:24px 16px 48px}#view-live.active{height:auto;padding:14px 16px 24px}.pinned,.tiles{grid-template-columns:1fr}.tl li{grid-template-columns:1fr;gap:6px}.board svg.strings{display:none}}
+media (prefers-reduced-motion:reduce){.badge-live i,.view.active,.scanline,.hexbg{animation:none}.scanline{display:none}.ytile{animation:none;opacity:1}.ytile .r{animation:none;opacity:1}*{transition:none!important}}
+</style>
+</head>
+<body class="locked">
+<canvas id="bgCanvas"></canvas>
+<div id="login">
+  <div class="ltools"><div class="pals"></div><button class="ibtn" data-theme-toggle aria-label="Тема"><svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button></div>
+  <canvas id="loginCanvas"></canvas>
+  <div class="lcard">
+    <h1>GDPR System</h1>
+    <input type="text" id="loginUser" class="zm-select" placeholder="Логин" autocomplete="username">
+    <input type="password" id="loginPass" class="zm-select" placeholder="Пароль" autocomplete="current-password">
+    <div id="mfaBlock" style="display:none;margin-bottom:14px">
+      <input type="text" id="loginMfa" class="zm-select" placeholder="Код из приложения (6 цифр)" autocomplete="one-time-code" inputmode="numeric" style="margin-bottom:6px">
+      <div style="font-size:.72rem;line-height:1.55;color:var(--mute)">Второй фактор: 6-значный код TOTP или резервный код.</div>
+    </div>
+    <div id="waBlock" style="display:none;margin-bottom:14px">
+      <div style="font-size:.72rem;line-height:1.55;color:var(--mute)">Второй фактор: подтвердите вход ключом WebAuthn (Touch ID, Windows Hello, YubiKey).</div>
+    </div>
+    <button class="btn" id="loginBtn">Войти</button>
+    <div id="loginErr"></div>
+  </div>
+</div>
+
+<header class="top">
+  <div class="logo">GDPR System</div>
+  <nav aria-label="Разделы">
+    <button data-view="live">Прямой эфир</button>
+    <button data-view="anon">Анонимизация</button>
+    <button data-view="honey">Honeypot <span class="cnt" id="statHoney">—</span></button>
+    <button data-view="vault">Vault <span class="cnt" id="statVault">—</span></button>
+    <button data-view="yara">YARA <span class="cnt" id="statYara">—</span></button>
+    <button data-view="ml">ML детектор <span class="cnt" id="statMl">—</span></button>
+    <button data-view="sys">Защита <span class="cnt" id="statSys">—</span></button>
+  </nav>
+  <div class="tools">
+    <div class="stamp" id="lastUpdate"></div>
+    <div class="pals"></div>
+    <button class="ibtn" data-theme-toggle aria-label="Тема"><svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
+    <button class="ibtn" id="logoutBtn" aria-label="Выйти"><svg viewBox="0 0 24 24"><path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4M16 8l4 4-4 4M20 12H9"/></svg></button>
+  </div>
+</header>
+
+<main id="main">
+  <section class="view" id="view-live">
+    <div class="stage" id="stage">
+      <canvas id="streamCanvas"></canvas>
+      <div class="stream-off" id="streamOff"><div><b>Поток недоступен</b>Проверьте, запущен ли контейнер <code>torch-stream</code><br>и проброшен ли порт 8081.</div></div>
+      <span class="badge-live"><i></i>В эфире</span>
+      <button class="fs" id="fsBtn" aria-label="На весь экран"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    </div>
+    <div class="card auth" id="unmaskCard">
+      <h2>Снять маску</h2>
+      <select id="roleSelect" class="zm-select"><option value="director">Директор</option><option value="security">Служба безопасности</option></select>
+      <input type="password" id="rolePassword" placeholder="Ключ доступа" class="zm-select" autocomplete="off">
+      <button class="btn" id="unmaskBtn">Снять маску</button>
+      <p id="unlockStatus"></p>
+      <p style="font-size:.72rem;line-height:1.6;opacity:.75;margin-top:10px">
+        Ключ роли — это доля схемы Шамира из двух разных источников:<br>
+        Директор — <code>secret/gdpr/shares/torch/director</code> (Vault)<br>
+        Служба безопасности — файл <code>sb_share_torch.json</code> вне Vault (read-only, выдаётся отдельно)<br>
+        Прочитать долю директора: <code>vault kv get -field=share secret/gdpr/shares/torch/director</code>
+        или в UI Vault (https://192.168.56.1:8200).
+      </p>
+    </div>
+  </section>
+
+  <section class="view" id="view-anon"><div class="page">
+    <h1>Анонимизация</h1>
+    <div class="cols">
+      <div class="card">
+        <h2>Исходное видео</h2>
+        <label class="lbl" for="zmEventSelect">Событие ZoneMinder</label>
+        <select id="zmEventSelect" class="zm-select"><option value="">-- Загрузка событий --</option></select>
+        <span class="lbl">Свой файл</span>
+        <div class="upload-area" id="uploadArea">
+          <svg viewBox="0 0 24 24"><path d="M12 16V5M7.5 9.5 12 5l4.5 4.5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+          <strong>Нажмите, чтобы загрузить файл</strong>
+          <p id="fileName">Файл не выбран</p>
+          <input type="file" id="videoInput" accept="video/mp4">
+        </div>
+        <label class="lbl" for="maxFramesSelect">Сколько обрабатывать</label>
+        <select id="maxFramesSelect" class="zm-select">
+          <option value="200" selected>Быстро — первые 200 кадров (~8 с)</option>
+          <option value="0">Всё видео целиком (дольше)</option>
+        </select>
+        <button class="btn" id="uploadBtn" disabled>Обработать видео</button>
+        <div id="status"></div>
+      </div>
+      <div class="card">
+        <h2>Результат</h2>
+        <div id="resultEmpty">Пока ничего нет</div>
+        <div id="resultArea"><video id="resultVideo" controls></video></div>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="view" id="view-honey"><div class="page">
+    <h1>Honeypot</h1>
+    <div class="cv">
+      <canvas id="hpCanvas"></canvas>
+      <aside class="hpside">
+        <div class="st">Попыток<b id="hpTotal">—</b></div>
+        <div class="st">Уникальных IP<b id="hpIps">—</b></div>
+        <div class="st">Частый логин<b id="hpLogin">—</b></div>
+        <div id="hpIpList" style="margin-top:8px"><div class="noip">Загрузка данных...</div></div>
+      </aside>
+    </div>
+    <div class="tbl"><table id="honeypotTable"><thead><tr><th>Время</th><th>IP атакующего</th><th>Логин</th><th>Пароль</th><th>Статус</th></tr></thead><tbody><tr><td colspan="5" class="empty">Загрузка данных...</td></tr></tbody></table></div>
+  </div></section>
+
+  <section class="view" id="view-vault"><div class="page">
+    <h1>Vault</h1>
+    <div class="tiles">
+      <div class="tile t-dark"><div class="k">Статус</div><div class="n sm" id="vaultStatus"><span class="status-badge status-warn">Загрузка...</span></div></div>
+      <div class="tile t-mid"><div class="k">Секретов Vault</div><div class="n" id="vtCount">—</div></div>
+    </div>
+    <div class="secrets" id="vaultGrid"><div class="none">Загрузка данных...</div></div>
+    <div class="card" style="margin-top:22px">
+      <h2>Где что лежит</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Источник</th><th>Что внутри</th><th>Кто читает</th></tr></thead>
+        <tbody>
+          <tr><td>secret/gdpr/shares/torch/director</td><td>доля Шамира (Директор)</td><td>Снять маску → Директор</td></tr>
+          <tr><td>файл вне Vault: ~/gdpr-project/secrets/sb_share_torch.json</td><td>доля Шамира (Служба безопасности)</td><td>Снять маску → СБ; worker</td></tr>
+          <tr><td>secret/gdpr/shares/paddle/director</td><td>доля Шамира для Paddle-потока</td><td>paddle-stream</td></tr>
+          <tr><td>файл вне Vault: ~/gdpr-project/secrets/sb_share_paddle.json</td><td>доля Шамира для Paddle-потока</td><td>paddle-stream; worker</td></tr>
+          <tr><td>secret/gdpr/mysql</td><td>пароли MySQL (root, zm)</td><td>ZoneMinder, worker'ы</td></tr>
+          <tr><td>secret/gdpr/rtsp</td><td>URL камеры и креды RTSP</td><td>torch-stream</td></tr>
+        </tbody>
+      </table></div>
+      <p style="font-size:.74rem;line-height:1.7;opacity:.75;margin-top:12px">
+        Чтение: в UI Vault (<code>https://192.168.56.1:8200</code>, токен — на сервере) или из WSL:
+        <code>docker exec -it gdpr_vault sh -c 'VAULT_ADDR=https://127.0.0.1:8200 VAULT_CACERT=/vault/certs/vault.crt vault kv get secret/gdpr/shares/torch/director'</code>
+      </p>
+    </div>
+  </div></section>
+
+  <section class="view" id="view-yara"><div class="page">
+    <h1>YARA</h1>
+    <div class="chips"><div class="chip"><b id="yrCount">—</b><span>находок</span></div><div class="chip"><b id="yrRules">—</b><span>правил сработало</span></div></div>
+    <div class="yscan">
+      <div class="ybar"><i></i><i></i><i></i><span>yara-scan</span><em id="yPct"></em></div>
+      <div class="ybody" id="yScan"><pre class="hexbg" id="hexBg"></pre><div class="scanline"></div><div class="ygrid" id="yGrid"></div><div class="ymsg" id="yMsg">Загрузка данных...</div></div>
+    </div>
+    <div class="tbl" style="margin-top:22px"><table id="yaraTable"><thead><tr><th>Файл</th><th>Правило</th><th>Результат</th></tr></thead><tbody><tr><td colspan="3" class="empty">Загрузка данных...</td></tr></tbody></table></div>
+  </div></section>
+
+  <section class="view" id="view-ml"><div class="page">
+    <h1>ML детектор</h1>
+    <div class="chips">
+      <div class="chip"><span>Мониторинг</span><b class="sm" id="mlStatus" style="font-size:1rem"><span class="status-badge status-warn">Загрузка...</span></b></div>
+      <div class="chip"><b id="mlCount">—</b><span>аномалий</span></div>
+      <div class="chip"><b id="mlTypes">—</b><span>типов событий</span></div>
+    </div>
+    <div class="cv"><canvas id="mlCanvas"></canvas><div class="tip" id="mlTip"></div></div>
+    <div class="card"><h2>Журнал</h2><ul class="tl" id="mlList"><li><div></div><div class="dt">Загрузка данных...</div></li></ul></div>
+  </div></section>
+
+  <section class="view" id="view-sys"><div class="page">
+    <!-- WebAuthn: карточка регистрации ключа (та же логика, что у MFA-карточки) -->
+    <div class="card" style="margin-bottom:22px"><h2>WebAuthn (ключ безопасности, FIDO2)</h2>
+      <p id="waState" style="font-size:.82rem;line-height:1.6;margin-bottom:12px">Загрузка данных...</p>
+      <button class="btn" id="waRegisterBtn" style="display:none">Зарегистрировать ключ WebAuthn</button>
+      <p id="waMsg" style="font-size:.78rem;line-height:1.6;margin-top:10px"></p>
+    </div>
+    <h1>Защита системы</h1>
+    <div class="board" id="board">
+      <svg class="strings" id="strings"></svg>
+      <div class="pinned">
+        <div class="note"><i class="pin"></i><div class="k">индекс защиты</div><div class="n" id="sysScore">—</div><div class="s" id="sysScoreS"></div><div class="meter"><i id="mScore"></i></div></div>
+        <div class="note"><i class="pin"></i><div class="k">процессор</div><div class="n" id="sysCpu">—</div><div class="s" id="sysLoad"></div><div class="meter"><i id="mCpu"></i></div></div>
+        <div class="note"><i class="pin"></i><div class="k">память</div><div class="n" id="sysRam">—</div><div class="s" id="sysDisk"></div><div class="meter"><i id="mRam"></i></div></div>
+        <div class="note"><i class="pin"></i><div class="k">интернет</div><div class="n" id="sysPing">—</div><div class="s" id="sysUp"></div></div>
+      </div>
+    </div>
+    <div class="cols">
+      <div class="card"><h2>Чек-лист защищённости</h2><ul class="rows" id="sysChecks"><li>Загрузка данных...</li></ul></div>
+      <div class="card"><h2>Службы</h2><ul class="rows" id="sysSvc"><li>Загрузка данных...</li></ul></div>
+    </div>
+
+    <div class="cols" style="margin-top:22px">
+      <div class="card"><h2>Fail2ban</h2><div id="sysF2b">Загрузка данных...</div></div>
+      <div class="card"><h2>UFW — правила</h2><div id="sysUfw">Загрузка данных...</div></div>
+    </div>
+
+    <div class="cols" style="margin-top:22px">
+      <div class="card"><h2>SSH — эффективная конфигурация</h2><ul class="rows" id="sysSsh"><li>Загрузка данных...</li></ul></div>
+      <div class="card"><h2>Шифрование и обновления</h2><ul class="rows" id="sysCrypto"><li>Загрузка данных...</li></ul></div>
+    </div>
+
+    <div class="cols" style="margin-top:22px">
+      <div class="card"><h2>Вход в систему</h2><ul class="rows" id="sysAuth"><li>Загрузка данных...</li></ul></div>
+      <div class="card"><h2>Узлы и контейнеры</h2><ul class="rows" id="sysRemote"><li>Загрузка данных...</li></ul></div>
+    </div>
+
+    <div class="card" style="margin-top:22px"><h2>Двухфакторная аутентификация (TOTP)</h2>
+      <p id="mfaState" style="font-size:.82rem;line-height:1.6;margin-bottom:12px">Загрузка данных...</p>
+      <div id="mfaSetupBox" style="display:none">
+        <p style="font-size:.78rem;line-height:1.6">Добавьте секрет или ссылку <code>otpauth://</code> в приложение-аутентификатор (Aegis, Google Authenticator, 1Password):</p>
+        <p style="font-size:.78rem;word-break:break-all;margin:8px 0"><b>Секрет (base32):</b><br><code id="mfaSecret"></code></p>
+        <p style="font-size:.72rem;word-break:break-all;margin:8px 0;opacity:.8"><code id="mfaUri"></code></p>
+        <input type="text" id="mfaEnrollCode" class="zm-select" placeholder="6-значный код из приложения" inputmode="numeric" autocomplete="one-time-code" style="max-width:340px;margin-bottom:10px">
+        <button class="btn" id="mfaEnableBtn">Подтвердить и включить</button>
+      </div>
+      <button class="btn" id="mfaSetupBtn" style="display:none">Настроить MFA</button>
+      <pre id="mfaBackup" style="display:none;white-space:pre-wrap;font-size:.78rem;line-height:1.6;padding:12px;border:1px dashed var(--line);border-radius:12px;margin-top:12px"></pre>
+      <p id="mfaMsg" style="font-size:.78rem;line-height:1.6;margin-top:10px"></p>
+    </div>
+
+    <div class="card" style="margin-top:22px"><h2>Открытые порты</h2>
+      <div class="tbl"><table><thead><tr><th>Протокол</th><th>Адрес</th><th>Порт</th><th>Назначение</th><th>Статус</th></tr></thead><tbody id="sysPorts"><tr><td colspan="5" class="empty">Загрузка данных...</td></tr></tbody></table></div></div>
+
+    <div class="card" style="margin-top:22px"><h2>Журнал аудита</h2>
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px">
+        <button class="btn" id="auditVerifyBtn">Проверить целостность</button>
+        <span id="auditStatus" class="status-badge status-ok">—</span>
+      </div>
+      <div class="tbl"><table><thead><tr><th>№</th><th>Время</th><th>Пользователь</th><th>Роль</th><th>Действие</th><th>Детали</th><th>Hash</th></tr></thead><tbody id="auditRows"><tr><td colspan="7" class="empty">Загрузка данных...</td></tr></tbody></table></div>
+    </div>
+  </div></section>
+</main>
+
+<script>
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeClass = c => /^[\w -]+$/.test(c || '') ? c : 'status-warn';
+const emptyRow = (n, text) => `<tr><td colspan="${n}" class="empty">${text}</td></tr>`;
+const $ = id => document.getElementById(id);
+const root = document.documentElement;
+const topOf = arr => { const m = {}; arr.forEach(v => m[v] = (m[v] || 0) + 1); return Object.keys(m).sort((a, b) => m[b] - m[a])[0] || '—'; };
+const hash = s => { let h = 0; for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) | 0; return Math.abs(h); };
+const TITLES = { live: 'Прямой эфир', anon: 'Анонимизация', honey: 'Honeypot', vault: 'Vault', yara: 'YARA', ml: 'ML детектор', sys: 'Защита' };
+
+/* ===== ТЕМА И ПАЛИТРА ===== */
+const PALS = [['1', '#432F2E', '#C3DAE8', '#FEEFB6'], ['2', '#4A1128', '#AEB4DC', '#FFEDD5'], ['3', '#3E2624', '#F3C9D5', '#F7F0E6'], ['4', '#BF7E46', '#97C6E0', '#FBEDD9'], ['5', '#655A7C', '#AC92C1', '#FDF1E3']];
+const pref = (k, d) => { try { return localStorage.getItem(k) || d; } catch (e) { return d; } };
+const savePref = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+function applyPal(p) { root.dataset.pal = p; savePref('gdprPal', p); document.querySelectorAll('.pal').forEach(b => b.classList.toggle('on', b.dataset.pal === p)); setTimeout(drawStrings, 50); }
+document.querySelectorAll('.pals').forEach(box => PALS.forEach(([id, a, b, c]) => {
+    const btn = document.createElement('button'); btn.className = 'pal'; btn.dataset.pal = id; btn.setAttribute('aria-label', 'Палитра ' + id);
+    btn.style.background = `linear-gradient(135deg,${a} 0 34%,${b} 34% 67%,${c} 67%)`;
+    btn.addEventListener('click', () => applyPal(id)); box.appendChild(btn);
+}));
+root.dataset.theme = pref('gdprTheme', 'dark'); applyPal(pref('gdprPal', '1'));
+document.querySelectorAll('[data-theme-toggle]').forEach(b => b.addEventListener('click', () => { const t = root.dataset.theme === 'dark' ? 'light' : 'dark'; root.dataset.theme = t; savePref('gdprTheme', t); }));
+const cssv = n => getComputedStyle(root).getPropertyValue(n).trim();
+
+/* ===== ВХОД (задача 1: проверка на сервере, сессия PHP) ===== */
+let booted = false, refreshTimer = null, currentRole = null, currentUser = null;
+function applyRole(role) {
+    currentRole = role || null;
+    // Блок «Снять маску» — только для ролей с долей Шамира.
+    const canUnmask = role === 'security' || role === 'director';
+    const card = $('unmaskCard');
+    if (card) card.style.display = canUnmask ? '' : 'none';
+    if (canUnmask && $('roleSelect')) {
+        $('roleSelect').value = role;      // роль берётся из сессии
+        $('roleSelect').disabled = true;
+        $('roleSelect').title = 'Роль берётся из сессии';
+    }
+}
+let mfaStage = false;
+let waStage = false;
+let waLoginData = null;
+function showWaStage(on, user) {
+    waStage = !!on;
+    const box = $('waBlock');
+    if (box) box.style.display = on ? '' : 'none';
+    if (on) {
+        if (user) $('loginUser').value = user;
+        $('loginBtn').textContent = 'Подтвердить ключом';
+        $('loginPass').style.display = 'none';
+        if (mfaStage) { $('mfaBlock').style.display = 'none'; mfaStage = false; }
+    } else {
+        $('loginBtn').textContent = 'Войти';
+        $('loginPass').style.display = '';
+        $('mfaBlock').style.display = 'none';
+    }
+}
+/* ===== WebAuthn (FIDO2): второй фактор без общего секрета ===== */
+function _b64uToBuf(s) {
+    s = String(s).replace(/-/g, '+').replace(/_/g, '/');
+    while (s.length % 4) s += '=';
+    const b = atob(s), out = new Uint8Array(b.length);
+    for (let i = 0; i < b.length; i++) out[i] = b.charCodeAt(i);
+    return out;
+}
+function _bufToB64u(buf) {
+    const b = new Uint8Array(buf); let s = '';
+    for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
+    return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+async function webauthnLogin() {
+    try {
+        // 1) challenge от сервера (сессия после TOTP)
+        const rb = await fetch('webauthn.php?action=login_begin', { method: 'POST', credentials: 'same-origin' });
+        const bd = await rb.json().catch(() => ({}));
+        if (!rb.ok || !bd.success) {
+            $('loginErr').innerHTML = '<span class="status-badge status-err">' + esc(bd.error || 'Ошибка WebAuthn') + '</span>';
+            return;
+        }
+        if (!window.PublicKeyCredential || !navigator.credentials) {
+            $('loginErr').innerHTML = '<span class="status-badge status-err">Браузер не поддерживает WebAuthn</span>';
+            return;
+        }
+        const allow = (bd.allowCredentials || []).map(c => ({
+            type: 'public-key', id: _b64uToBuf(c.id), transports: c.transports || []
+        }));
+        const cred = await navigator.credentials.get({
+            publicKey: {
+                challenge: _b64uToBuf(bd.challenge),
+                rpId: bd.rpId || undefined,
+                timeout: bd.timeout || 60000,
+                userVerification: bd.userVerification || 'preferred',
+                allowCredentials: allow,
+            }
+        });
+        if (!cred) {
+            $('loginErr').innerHTML = '<span class="status-badge status-err">Ключ не предъявлен</span>';
+            return;
+        }
+        // 2) assertion -> сервер проверяет подпись, origin, challenge, счётчик
+        const payload = {
+            id: _bufToB64u(cred.rawId),
+            clientDataJSON: _bufToB64u(cred.response.clientDataJSON),
+            authenticatorData: _bufToB64u(cred.response.authenticatorData),
+            signature: _bufToB64u(cred.response.signature),
+            userHandle: cred.response.userHandle ? _bufToB64u(cred.response.userHandle) : undefined,
+        };
+        const r = await fetch('webauthn.php?action=login_finish', {
+            method: 'POST', credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+        });
+        const data = await r.json().catch(() => ({}));
+        if (r.ok && data.success) {
+            completeLogin(data);
+            return;
+        }
+        $('loginErr').innerHTML = '<span class="status-badge status-err">' + esc(data.error || 'Ключ WebAuthn не подтвердил вход') + '</span>';
+    } catch (e) {
+        $('loginErr').innerHTML = '<span class="status-badge status-err">' + esc('WebAuthn: ' + (e && e.message ? e.message : e)) + '</span>';
+    }
+}
+async function webauthnRegister() {
+    try {
+        const rb = await fetch('webauthn.php?action=register_begin', { method: 'POST', credentials: 'same-origin' });
+        const bd = await rb.json().catch(() => ({}));
+        if (!rb.ok || !bd.success) {
+            $('waMsg').textContent = bd.error || 'Ошибка регистрации WebAuthn';
+            if (rb.status === 401 || bd.webauthn_required) window.location.reload();
+            return;
+        }
+        const cred = await navigator.credentials.create({
+            publicKey: {
+                challenge: _b64uToBuf(bd.challenge),
+                rp: bd.rp,
+                user: { id: _b64uToBuf(bd.user.id), name: bd.user.name, displayName: bd.user.displayName },
+                pubKeyCredParams: bd.pubKeyCredParams,
+                timeout: bd.timeout || 60000,
+                attestation: bd.attestation || 'none',
+                authenticatorSelection: bd.authenticatorSelection || {},
+                excludeCredentials: (bd.excludeCredentials || []).map(c => ({ type: 'public-key', id: _b64uToBuf(c.id), transports: c.transports || [] })),
+            }
+        });
+        if (!cred) { $('waMsg').textContent = 'Ключ не создан'; return; }
+        const transports = (cred.response.getTransports && cred.response.getTransports()) || [];
+        const payload = {
+            id: _bufToB64u(cred.rawId),
+            clientDataJSON: _bufToB64u(cred.response.clientDataJSON),
+            attestationObject: _bufToB64u(cred.response.attestationObject),
+            transports,
+        };
+        const r = await fetch('webauthn.php?action=register_finish', {
+            method: 'POST', credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+        });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok || !d.success) { $('waMsg').textContent = d.error || 'Ошибка регистрации WebAuthn'; return; }
+        $('waMsg').textContent = 'WebAuthn-ключ зарегистрирован. При следующих входах после TOTP потребуется подтверждение ключом.';
+        loadWebauthn();
+    } catch (e) {
+        $('waMsg').textContent = 'WebAuthn: ' + (e && e.message ? e.message : e);
+    }
+}
+function loadWebauthn() {
+    fetch('webauthn.php?action=status', { credentials: 'same-origin' })
+        .then(r => r.json()).then(m => {
+            if (!m || !m.success) return;
+            const on = !!m.enabled;
+            $('waState').innerHTML = on
+                ? '<span class="status-badge status-ok">WebAuthn включён</span> Подтверждение ключом после TOTP.'
+                : '<span class="status-badge status-warn">WebAuthn не настроен</span> Рекомендуется зарегистрировать ключ.';
+            $('waRegisterBtn').style.display = on ? 'none' : '';
+        }).catch(() => {});
+}
+function showMfaStage(on, user) {
+    mfaStage = !!on;
+    const box = $('mfaBlock');
+    if (box) box.style.display = on ? '' : 'none';
+    if (on) {
+        if (user) $('loginUser').value = user;
+        $('loginMfa').value = '';
+        $('loginMfa').focus();
+        $('loginBtn').textContent = 'Подтвердить код';
+        $('loginPass').style.display = 'none';
+    } else {
+        $('loginBtn').textContent = 'Войти';
+        $('loginPass').style.display = '';
+    }
+}
+function completeLogin(data) {
+    $('loginErr').innerHTML = '';
+    $('loginPass').value = ''; $('loginMfa').value = '';
+    showMfaStage(false);
+    currentUser = data.user; applyRole(data.role);
+    document.body.classList.remove('locked'); sizeBG(); boot();
+}
+async function tryLogin() {
+    if (waStage) return webauthnLogin();
+    if (mfaStage) return tryMfa();
+    const login = $('loginUser').value.trim(), password = $('loginPass').value;
+    try {
+        const r = await fetch('auth.php?action=login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: new URLSearchParams({ login, password }),
+        });
+        const data = await r.json().catch(() => ({}));
+        if (data.mfa_required) {
+            $('loginErr').innerHTML = '<span class="status-badge status-warn">' + esc(data.error || 'Введите код MFA') + '</span>';
+            $('loginPass').value = '';
+            showMfaStage(true, data.user || login);
+            return;
+        }
+        if (!r.ok || !data.success) {
+            $('loginErr').innerHTML = '<span class="status-badge status-err">' + esc(data.error || 'Неверный логин или пароль') + '</span>';
+            return;
+        }
+        completeLogin(data);
+    } catch (e) {
+        $('loginErr').innerHTML = '<span class="status-badge status-err">Ошибка сети</span>';
+    }
+}
+async function tryMfa() {
+    const code = $('loginMfa').value.trim();
+    if (!code) {
+        $('loginErr').innerHTML = '<span class="status-badge status-err">Введите код из приложения</span>';
+        return;
+    }
+    try {
+        const r = await fetch('auth.php?action=mfa', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: new URLSearchParams({ code }),
+        });
+        const data = await r.json().catch(() => ({}));
+        if (data.webauthn_required) {
+            $('loginErr').innerHTML = '<span class="status-badge status-warn">' + esc(data.error || 'Подтвердите вход ключом WebAuthn') + '</span>';
+            $('loginPass').value = ''; $('loginMfa').value = '';
+            showWaStage(true, data.user);
+            return;
+        }
+        if (r.ok && data.success) {
+            completeLogin(data);
+            return;
+        }
+        if (data.mfa_required === false) {
+            showMfaStage(false);
+            $('loginErr').innerHTML = '<span class="status-badge status-err">' + esc(data.error || 'Войдите заново') + '</span>';
+            return;
+        }
+        $('loginMfa').value = ''; $('loginMfa').focus();
+        $('loginErr').innerHTML = '<span class="status-badge status-err">' + esc(data.error || 'Неверный код') + '</span>';
+    } catch (e) {
+        $('loginErr').innerHTML = '<span class="status-badge status-err">Ошибка сети</span>';
+    }
+}
+$('loginBtn').addEventListener('click', tryLogin);
+['loginUser', 'loginPass'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') tryLogin(); }));
+$('loginMfa').addEventListener('keydown', e => { if (e.key === 'Enter') tryLogin(); });
+$('logoutBtn').addEventListener('click', async () => {
+    try { await fetch('auth.php?action=logout', { method: 'POST' }); } catch (e) {}
+    currentUser = null; applyRole(null);
+    stopStream(); currentUnmask = false; currentGrant = null; clearInterval(refreshTimer); booted = false; scene = null;
+    showMfaStage(false); $('loginErr').innerHTML = '';
+    waStage = false; $('waBlock').style.display = 'none'; $('loginBtn').textContent = 'Войти';
+    $('loginPass').style.display = ''; $('mfaBlock').style.display = 'none';
+    document.body.classList.add('locked'); sizeBG();
+});
+
+/* ===== ПРЯМОЙ ЭФИР ===== */
+const canvas = $('streamCanvas'), ctx = canvas.getContext('2d');
+let ws = null, reconnectTimer = null, streamOn = false, currentUnmask = false, currentGrant = null;
+function startStream() { streamOn = true; $('streamOff').style.display = 'none'; connectStream(); }
+function stopStream() { streamOn = false; if (ws) { ws.onclose = null; ws.close(); ws = null; } if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; } ctx.clearRect(0, 0, canvas.width, canvas.height); }
+function connectStream() {
+    if (!streamOn) return;
+    const wsProto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+    // F-03: ?unmask=true больше не принимается. Снятие маски — только по
+    // короткоживущему подписанному grant, выданному api.php?action=auth.
+    const wsUrl = `${wsProto}//${location.host}/ws${currentGrant ? '?grant=' + encodeURIComponent(currentGrant) : ''}`;
+    console.log('[WS] Подключение к', wsUrl.split('?')[0]);
+    ws = new WebSocket(wsUrl); ws.binaryType = 'arraybuffer';
+    ws.onopen = () => { console.log('[WS] Открыто', currentUnmask ? '(БЕЗ МАСКИ)' : '(С МАСКОЙ)'); $('streamOff').style.display = 'none'; };
+    /* Кадры рисуем по принципу "последний важнее": пока кадр декодируется,
+       новые только заменяют ожидающий. Иначе очередь в браузере растёт и
+       картинка отстаёт от реальности на секунды. */
+    let wsBusy = false, wsPending = null;
+    const wsPump = async () => {
+        wsBusy = true;
+        while (wsPending) {
+            const data = wsPending; wsPending = null;
+            try {
+                const bitmap = await createImageBitmap(new Blob([data], { type: 'image/jpeg' }));
+                if (canvas.width !== bitmap.width || canvas.height !== bitmap.height) { canvas.width = bitmap.width; canvas.height = bitmap.height; }
+                ctx.drawImage(bitmap, 0, 0); bitmap.close();
+            } catch (e) { console.warn('[WS] Ошибка декодирования кадра:', e); }
+        }
+        wsBusy = false;
+    };
+    ws.onmessage = (event) => { wsPending = event.data; if (!wsBusy) wsPump(); };
+    ws.onerror = (err) => console.error('[WS] Ошибка:', err);
+    ws.onclose = (ev) => {
+        console.log('[WS] Закрыто', ev.code, ev.reason || '');
+        if (ev.code === 4401) {
+            // Сессия отсутствует или отозвана (logout/истечение).
+            currentUnmask = false; currentGrant = null; streamOn = false;
+            $('unlockStatus').innerHTML = '<span class="status-badge status-err">Сессия завершена — войдите заново</span>';
+            document.body.classList.add('locked'); sizeBG();
+            return;
+        }
+        if (ev.code === 4403) {
+            // Grant недействителен/истёк — возвращаемся к маскированному эфиру.
+            currentUnmask = false; currentGrant = null;
+            $('unlockStatus').innerHTML = '<span class="status-badge status-err">Снятие маски истекло — введите ключ заново</span>';
+        }
+        console.log('[WS] Закрыто. Переподключение...');
+        if (streamOn) { $('streamOff').style.display = 'grid'; reconnectTimer = setTimeout(() => connectStream(), 3000); }
+    };
+}
+$('fsBtn').addEventListener('click', () => { if (document.fullscreenElement) document.exitFullscreen(); else if ($('stage').requestFullscreen) $('stage').requestFullscreen(); });
+
+/* ===== НАВИГАЦИЯ ===== */
+function show(name) {
+    if (!TITLES[name]) name = 'live';
+    document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
+    document.querySelectorAll('[data-view]').forEach(b => { const on = b.dataset.view === name; b.classList.toggle('active', on); b.setAttribute('aria-current', on ? 'page' : 'false'); });
+    if (name === 'live') startStream(); else if (streamOn) stopStream();
+    $('main').scrollTop = 0; document.title = TITLES[name] + ' · GDPR System';
+    setScene(name === 'ml' || name === 'honey' ? name : null);
+    if (name === 'yara') requestAnimationFrame(layoutYara);
+    if (name === 'sys') requestAnimationFrame(drawStrings);
+}
+document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => { if (location.hash === '#' + b.dataset.view) show(b.dataset.view); else location.hash = b.dataset.view; }));
+window.addEventListener('hashchange', () => { if (booted) show(location.hash.slice(1)); });
+
+/* ===== БАБОЧКА (голубая, светящаяся) ===== */
+const FORE = new Path2D('M0 -2C6 -34 22 -64 36 -78C50 -60 42 -26 6 6Z');
+const HIND = new Path2D('M0 4C18 0 42 10 46 30C40 36 38 46 35 54C24 38 8 24 0 10Z');
+const VEIN = new Path2D('M1 -3L35 -72M2 -2L40 -52M2 0L33 -30M2 3L45 24M2 5L38 42M1 7L30 20');
+const sc0 = document.createElement('canvas').getContext('2d');
+const mkG = st => { const g = sc0.createRadialGradient(0, 0, 0, 0, 0, 80); st.forEach(([o, c]) => g.addColorStop(o, c)); return g; };
+const GD = mkG([[0, 'rgba(235,250,255,.95)'], [.4, 'rgba(110,215,255,.8)'], [1, 'rgba(30,110,235,.5)']]);
+const GL = mkG([[0, 'rgba(120,200,255,.85)'], [.5, 'rgba(50,140,225,.75)'], [1, 'rgba(20,70,170,.55)']]);
+const GH = mkG([[0, 'rgba(90,200,255,.32)'], [1, 'rgba(90,200,255,0)']]);
+function bfly(c, x, y, s, ph, rot, dark) {
+    const f = .22 + .78 * Math.abs(Math.sin(ph));
+    c.save(); c.translate(x, y); c.rotate(rot); c.scale(s, s);
+    if (dark) { c.save(); c.globalCompositeOperation = 'lighter'; c.scale(1.1, 1.1); c.fillStyle = GH; c.fillRect(-80, -80, 160, 160); c.restore(); }
+    for (const m of [1, -1]) {
+        c.save(); c.scale(m * f, 1);
+        c.fillStyle = dark ? GD : GL; c.fill(FORE); c.fill(HIND);
+        c.lineWidth = 1.2; c.strokeStyle = dark ? 'rgba(190,240,255,.9)' : 'rgba(30,100,190,.8)'; c.stroke(FORE); c.stroke(HIND);
+        c.setLineDash([2.5, 3.5]); c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 1.4; c.stroke(VEIN); c.setLineDash([]);
+        c.restore();
+    }
+    c.fillStyle = c.strokeStyle = dark ? '#eaffff' : '#1d4a8a'; c.lineWidth = .8;
+    c.beginPath(); c.ellipse(0, -6, 1.8, 11, 0, 0, 7); c.fill();
+    c.beginPath(); c.moveTo(0, -16); c.quadraticCurveTo(-4, -26, -9, -28); c.moveTo(0, -16); c.quadraticCurveTo(4, -26, 9, -28); c.stroke();
+    c.restore();
+}
+
+/* ===== ФОН: бабочки и светлячки ===== */
+const bg = $('bgCanvas'), bgc = bg.getContext('2d'), lc = $('loginCanvas'), lcc = lc.getContext('2d');
+let BW = 0, BH = 0;
+function sizeBG() { BW = innerWidth; BH = innerHeight; bg.width = lc.width = BW; bg.height = lc.height = BH; }
+sizeBG();
+const flies = Array.from({ length: 9 }, () => ({ x: Math.random() * 1400, y: Math.random() * 900, a: Math.random() * 6.28, sp: .3 + Math.random() * .4, ph: Math.random() * 6, s: .35 + Math.random() * .5 }));
+const motes = Array.from({ length: 40 }, () => ({ x: Math.random(), y: Math.random(), ph: Math.random() * 6, sp: .00004 + Math.random() * .00008 }));
+function frame(t) {
+    const dark = root.dataset.theme === 'dark', locked = document.body.classList.contains('locked'), c = locked ? lcc : bgc;
+    bgc.clearRect(0, 0, BW, BH); lcc.clearRect(0, 0, BW, BH);
+    c.save(); c.globalAlpha = locked ? .95 : (dark ? .5 : .4);
+    motes.forEach(m => { m.y -= m.sp; if (m.y < 0) m.y = 1; c.fillStyle = (dark ? 'rgba(170,230,255,' : 'rgba(60,120,200,') + (.2 + .5 * Math.abs(Math.sin(t * .001 + m.ph))) + ')'; c.fillRect(m.x * BW, m.y * BH, 2, 2); });
+    flies.forEach(f => {
+        f.a += (Math.random() - .5) * .08; f.x += Math.cos(f.a) * f.sp; f.y += Math.sin(f.a) * f.sp - .15;
+        if (f.x < -60) f.x = BW + 40; if (f.x > BW + 60) f.x = -40; if (f.y < -80) f.y = BH + 60; if (f.y > BH + 80) f.y = -40;
+        bfly(c, f.x, f.y, f.s * (locked ? 1.6 : 1), t * .006 + f.ph, Math.cos(f.a) * .4, dark);
+    });
+    c.restore(); requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+window.addEventListener('resize', sizeBG);
+
+/* ===== СЦЕНЫ ===== */
+const hp = { canvas: $('hpCanvas'), W: 0, H: 0, bees: [], ips: [], total: 0, hover: null, dust: Array.from({ length: 50 }, () => ({ x: Math.random(), y: Math.random(), ph: Math.random() * 6, s: .5 + Math.random() * 1.4 })) };
+const ml = { canvas: $('mlCanvas'), W: 0, H: 0, pts: [], anoms: [], tipKey: null, cuts: [], nextCut: 0 };
+hp.ctx = hp.canvas.getContext('2d'); ml.ctx = ml.canvas.getContext('2d');
+const SC = { honey: hp, ml };
+let scene = null, looping = false, last = 0;
+function fit(sc) {
+    const r = sc.canvas.getBoundingClientRect(); if (!r.width) return false;
+    sc.W = r.width; sc.H = r.height; sc.canvas.width = Math.round(r.width * 2); sc.canvas.height = Math.round(r.height * 2);
+    sc.ctx.setTransform(2, 0, 0, 2, 0, 0); return true;
+}
+function setScene(name) { scene = name; if (!name) return; fit(SC[name]); if (!looping) { looping = true; last = performance.now(); requestAnimationFrame(loop); } }
+function loop(t) { if (!scene) { looping = false; return; } const dt = Math.min(.05, (t - last) / 1000); last = t; (scene === 'ml' ? drawML : drawHP)(t, dt); requestAnimationFrame(loop); }
+window.addEventListener('resize', () => { if (scene) fit(SC[scene]); if ($('view-yara').classList.contains('active')) layoutYara(); drawStrings(); });
+
+/* ===== HONEYPOT: 3D-банка и бабочки ===== */
+function newBee(ip) { return { ip, a: Math.random() * 6.283, sp: (.35 + Math.random() * .7) * (Math.random() < .5 ? -1 : 1), rx: 85 + Math.random() * 190, ry: 20 + Math.random() * 80, cy: -70 - Math.random() * 170, ph: Math.random() * 6.28, s: .5 + Math.random() * .3, tilt: (Math.random() - .5) * .5 }; }
+function setBees(attacks) {
+    const counts = {}; attacks.forEach(a => counts[a.ip] = (counts[a.ip] || 0) + 1);
+    const list = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+    hp.ips = list.slice(0, 6).map(([ip, n]) => ({ ip, n })); hp.total = attacks.length;
+    const CAP = 45, bees = [];
+    for (const [ip, n] of list) for (let i = 0; i < Math.max(1, n) && bees.length < CAP; i++) bees.push(newBee(ip));
+    hp.bees = bees;
+}
+function renderIps() {
+    const max = hp.ips.length ? hp.ips[0].n : 1;
+    $('hpIpList').innerHTML = hp.ips.length
+        ? hp.ips.map(i => `<div class="iprow" data-ip="${esc(i.ip)}"><b>${esc(i.ip)}</b><span>${i.n}</span><div class="bar"><i style="width:${Math.round(i.n / max * 100)}%"></i></div></div>`).join('')
+        : '<div class="noip">Атак пока нет</div>';
+    document.querySelectorAll('.iprow').forEach(r => { r.addEventListener('mouseenter', () => hp.hover = r.dataset.ip); r.addEventListener('mouseleave', () => hp.hover = null); });
+}
+const JR = 78, JB = 185, JN = 50, JNH = 34, JY = 21, JNY = 13;
+const JP = new Path2D();
+JP.moveTo(-JR, 0); JP.lineTo(-JR, -JB + 18); JP.quadraticCurveTo(-JR, -JB, -JN, -JB - 14); JP.lineTo(-JN, -JB - JNH); JP.lineTo(JN, -JB - JNH); JP.lineTo(JN, -JB - 14); JP.quadraticCurveTo(JR, -JB, JR, -JB + 18); JP.lineTo(JR, 0); JP.ellipse(0, 0, JR, JY, 0, 0, Math.PI); JP.closePath();
+function jar(c, cx, base, k, t, part) {
+    c.save(); c.translate(cx, base); c.scale(k, k);
+    const sh = Math.sin(t * .0007);
+    if (part === 'back') {
+        c.save(); c.scale(1, .25); let g = c.createRadialGradient(0, 20, 5, 0, 20, 180); g.addColorStop(0, 'rgba(103,209,255,.35)'); g.addColorStop(1, 'rgba(103,209,255,0)'); c.fillStyle = g; c.fillRect(-180, -160, 360, 360); c.restore();
+        g = c.createLinearGradient(-JR, 0, JR, 0); g.addColorStop(0, 'rgba(170,220,255,.22)'); g.addColorStop(.2 + sh * .08, 'rgba(170,220,255,.05)'); g.addColorStop(.75 + sh * .08, 'rgba(150,200,255,.05)'); g.addColorStop(1, 'rgba(190,230,255,.28)');
+        c.fillStyle = g; c.fill(JP);
+        c.save(); c.clip(JP); g = c.createRadialGradient(0, -JB * .38, 5, 0, -JB * .38, 120); g.addColorStop(0, `rgba(120,215,255,${.34 + .1 * Math.sin(t * .002)})`); g.addColorStop(1, 'rgba(120,215,255,0)'); c.fillStyle = g; c.fillRect(-JR, -JB - JNH, 2 * JR, JB + JNH + JY); c.restore();
+        c.strokeStyle = 'rgba(210,240,255,.28)'; c.lineWidth = 1.5;
+        c.beginPath(); c.ellipse(0, 0, JR - 3, JY - 2, 0, Math.PI, 2 * Math.PI); c.stroke();
+        c.fillStyle = 'rgba(103,209,255,.12)'; c.beginPath(); c.ellipse(0, -JB - JNH, JN, JNY, 0, 0, 7); c.fill();
+        c.strokeStyle = 'rgba(230,248,255,.6)'; c.lineWidth = 2; c.beginPath(); c.ellipse(0, -JB - JNH, JN, JNY, 0, Math.PI, 2 * Math.PI); c.stroke();
+    } else {
+        c.strokeStyle = 'rgba(215,242,255,.6)'; c.lineWidth = 2; c.stroke(JP);
+        c.strokeStyle = 'rgba(240,252,255,.9)'; c.lineWidth = 3; c.beginPath(); c.ellipse(0, -JB - JNH, JN, JNY, 0, 0, Math.PI); c.stroke();
+        c.strokeStyle = 'rgba(200,235,255,.4)'; c.lineWidth = 5; c.beginPath(); c.ellipse(0, -2, JR - 6, JY - 4, 0, .15, Math.PI - .15); c.stroke();
+        const x1 = -JR + 14 + sh * 5, hg = c.createLinearGradient(0, -JB + 10, 0, -20); hg.addColorStop(0, 'rgba(255,255,255,.6)'); hg.addColorStop(1, 'rgba(255,255,255,0)');
+        c.fillStyle = hg; c.fillRect(x1, -JB + 14, 8, JB - 50);
+        c.fillStyle = 'rgba(255,255,255,.22)'; c.fillRect(JR - 24 + sh * 5, -JB + 30, 5, JB - 80); c.fillRect(-JN + 8, -JB - JNH + 8, 3, JNH - 6);
+    }
+    c.restore();
+}
+function drawHP(t, dt) {
+    const c = hp.ctx, W = hp.W, H = hp.H; if (!W) return;
+    c.clearRect(0, 0, W, H);
+    const k = Math.min(1.1, H / 470), cx = W > 760 ? (W - 290) / 2 : W / 2, base = H - 62 * k;
+    let g = c.createRadialGradient(W * .78, H * .18, 2, W * .78, H * .18, 150); g.addColorStop(0, 'rgba(190,235,255,.3)'); g.addColorStop(1, 'rgba(190,235,255,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    for (let i = 0; i < 3; i++) { const mx = ((t * .01 * (i + 1) + i * W / 2.2) % (W + 400)) - 200, my = H * (.45 + i * .15); g = c.createRadialGradient(mx, my, 0, mx, my, 200); g.addColorStop(0, 'rgba(120,200,255,.07)'); g.addColorStop(1, 'rgba(120,200,255,0)'); c.fillStyle = g; c.fillRect(mx - 200, my - 200, 400, 400); }
+    hp.dust.forEach(d => { c.fillStyle = `rgba(170,230,255,${.25 + .5 * Math.abs(Math.sin(t * .001 * d.s + d.ph))})`; c.fillRect(d.x * W, ((d.y * H - t * .01 * d.s) % H + H) % H, 1.6, 1.6); });
+    g = c.createLinearGradient(0, base, 0, H); g.addColorStop(0, 'rgba(140,200,255,.10)'); g.addColorStop(1, 'rgba(0,0,0,.35)'); c.fillStyle = g; c.fillRect(0, base, W, H - base);
+    jar(c, cx, base, k, t, 'back');
+    const pts = hp.bees.map(b => { b.a += b.sp * dt; const d = Math.sin(b.a); return { b, d, x: cx + Math.cos(b.a) * b.rx * k, y: base + (b.cy + d * b.ry) * k }; });
+    const draw = p => {
+        const s = p.b.s * k * (.85 + .2 * p.d);
+        bfly(c, p.x, p.y, s, t * .007 + p.b.ph, Math.sin(t * .002 + p.b.ph) * .3 + p.b.tilt, true);
+        if (hp.hover === p.b.ip) { c.strokeStyle = '#ff7a9c'; c.lineWidth = 1.5; c.setLineDash([4, 4]); c.beginPath(); c.arc(p.x, p.y - 22 * s, 40 * s + 8, 0, 7); c.stroke(); c.setLineDash([]); }
+    };
+    pts.filter(p => p.d < 0).forEach(draw);
+    jar(c, cx, base, k, t, 'front');
+    pts.filter(p => p.d >= 0).forEach(draw);
+}
+
+/* ===== ML: радар и «разрезы» Isolation Forest ===== */
+for (let i = 0; i < 160; i++) ml.pts.push({ a: Math.random() * 6.283, r: (Math.random() + Math.random() + Math.random()) / 3, sp: .4 + Math.random() * .6, ph: Math.random() * 6, c: Math.random() < .6 });
+function setAnoms(events) {
+    ml.anoms = events.slice(0, 16).map(e => { const h = hash(e.time + e.details); return { e, ang: (h % 360) * Math.PI / 180, rf: .72 + ((h >> 8) % 28) / 100, score: (.62 + ((h >> 4) % 36) / 100).toFixed(2) }; });
+}
+function drawML(t) {
+    const c = ml.ctx, W = ml.W, H = ml.H; if (!W) return;
+    c.clearRect(0, 0, W, H);
+    const cx = W / 2, cy = H * .52, R = Math.min(W, H) * .15, RX = W * .35, RY = H * .35, p2 = cssv('--p2') || '#C3DAE8';
+    c.strokeStyle = 'rgba(120,190,255,.06)'; c.lineWidth = 1; c.beginPath();
+    for (let x = 0; x < W; x += 40) { c.moveTo(x, 0); c.lineTo(x, H); } for (let y = 0; y < H; y += 40) { c.moveTo(0, y); c.lineTo(W, y); } c.stroke();
+    [.3, .55, .8, 1].forEach((f, i) => { c.strokeStyle = `rgba(120,200,255,${.2 - i * .035})`; c.beginPath(); c.ellipse(cx, cy, RX * f, RY * f, 0, 0, 7); c.stroke(); });
+    const ang = t * .0007;
+    for (let i = 0; i < 24; i++) { c.fillStyle = `rgba(103,209,255,${(.16 * (1 - i / 24)).toFixed(3)})`; c.beginPath(); c.moveTo(cx, cy); c.ellipse(cx, cy, RX, RY, 0, ang - i * .04 - .04, ang - i * .04); c.closePath(); c.fill(); }
+    c.strokeStyle = 'rgba(140,225,255,.7)'; c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + Math.cos(ang) * RX, cy + Math.sin(ang) * RY); c.stroke();
+    let g = c.createRadialGradient(cx, cy, 0, cx, cy, R * 2.6); g.addColorStop(0, 'rgba(103,209,255,.25)'); g.addColorStop(1, 'rgba(103,209,255,0)'); c.fillStyle = g; c.fillRect(cx - R * 3, cy - R * 3, R * 6, R * 6);
+    ml.pts.forEach(p => { const a = p.a + Math.sin(t * .0003 * p.sp) * .3; c.fillStyle = p.c ? '#67d1ff' : p2; c.globalAlpha = .45 + .5 * Math.abs(Math.sin(t * .001 + p.ph)); c.fillRect(cx + Math.cos(a) * p.r * R * 1.45, cy + Math.sin(a) * p.r * R * 1.45, 3, 3); });
+    c.globalAlpha = 1;
+    if (t > ml.nextCut) { ml.cuts.push({ v: Math.random() < .5, pos: .15 + Math.random() * .7, born: t }); ml.nextCut = t + 900; if (ml.cuts.length > 5) ml.cuts.shift(); }
+    c.setLineDash([6, 6]); ml.cuts.forEach(k => { const life = (t - k.born) / 2200; if (life > 1) return; c.strokeStyle = `rgba(255,255,255,${(.35 * Math.sin(life * Math.PI)).toFixed(3)})`; c.beginPath(); if (k.v) { const x = k.pos * W; c.moveTo(x, 0); c.lineTo(x, H * Math.min(1, life * 3)); } else { const y = k.pos * H; c.moveTo(0, y); c.lineTo(W * Math.min(1, life * 3), y); } c.stroke(); }); c.setLineDash([]);
+    c.font = '10px Golos Text,sans-serif';
+    ml.anoms.forEach((a, i) => {
+        const x = cx + Math.cos(a.ang) * RX * a.rf, y = cy + Math.sin(a.ang) * RY * a.rf, hot = ml.tipKey === a.e.time + a.e.details;
+        c.strokeStyle = 'rgba(255,122,156,.16)'; c.setLineDash([3, 5]); c.beginPath(); c.moveTo(cx, cy); c.lineTo(x, y); c.stroke(); c.setLineDash([]);
+        const ph = ((t * .0007 + i * .3) % 1); c.strokeStyle = `rgba(255,122,156,${(.6 * (1 - ph)).toFixed(3)})`; c.beginPath(); c.arc(x, y, 6 + ph * 16, 0, 7); c.stroke();
+        c.fillStyle = '#ff7a9c'; c.fillRect(x - 4, y - 4, 8, 8);
+        c.fillStyle = hot ? '#fff' : 'rgba(255,200,215,.7)'; c.fillText(a.score, x + 10, y - 8);
+        if (hot) { c.strokeStyle = '#fff'; c.lineWidth = 2; c.strokeRect(x - 8, y - 8, 16, 16); c.lineWidth = 1; }
+    });
+}
+
+/* ===== YARA ===== */
+(function () { const l = []; for (let i = 0; i < 40; i++) { let s = ''; for (let j = 0; j < 28; j++) s += Math.floor(Math.random() * 256).toString(16).padStart(2, '0') + ' '; l.push(s); } $('hexBg').textContent = l.concat(l).join('\n'); })();
+function layoutYara() {
+    const box = $('yScan'), w = box.clientWidth; if (!w) return;
+    const bx = box.getBoundingClientRect().left;
+    box.querySelectorAll('.ytile').forEach(tile => { const r = tile.getBoundingClientRect(); const p = Math.max(0, Math.min(1, ((r.left + r.width / 2) - bx) / w)); tile.style.setProperty('--d', (p * 5.4).toFixed(2) + 's'); });
+}
+
+/* ===== ANON ===== */
+function loadZMEvents() {
+    fetch('api.php?action=zm_events').then(r => r.json()).then(data => {
+        const select = $('zmEventSelect');
+        select.innerHTML = '<option value="">-- Выберите событие из ZoneMinder --</option>';
+        if (data.success && data.events.length > 0) data.events.forEach(ev => { const opt = document.createElement('option'); opt.value = ev.id; opt.textContent = ev.name; select.appendChild(opt); });
+    }).catch(() => { $('zmEventSelect').innerHTML = '<option value="">Ошибка загрузки</option>'; });
+}
+const input = $('videoInput'), fileName = $('fileName'), uploadBtn = $('uploadBtn'), zmSelect = $('zmEventSelect');
+$('uploadArea').addEventListener('click', () => input.click());
+input.addEventListener('change', function () { if (this.files && this.files.length > 0) { fileName.textContent = this.files[0].name; zmSelect.value = ''; uploadBtn.disabled = false; } });
+zmSelect.addEventListener('change', function () { if (this.value !== '') { fileName.textContent = 'Файл не выбран'; uploadBtn.disabled = false; } else if (!input.files.length) uploadBtn.disabled = true; });
+$('uploadBtn').addEventListener('click', () => {
+    const file = input.files[0], zmEvent = zmSelect.value;
+    if (!file && !zmEvent) return;
+    const formData = new FormData();
+    if (file) formData.append('video', file); else if (zmEvent) formData.append('zm_event', zmEvent);
+    formData.append('max_frames', $('maxFramesSelect').value);
+    $('status').innerHTML = '<div style="display:flex;align-items:center;gap:10px;color:var(--hi)"><svg class="spin" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>Идёт обработка видео...</div>';
+    uploadBtn.disabled = true; $('resultArea').style.display = 'none'; $('resultEmpty').style.display = 'grid';
+    const fail = e => { $('status').innerHTML = `<span class="status-badge status-err">Ошибка: ${esc(e.message || e)}</span>`; uploadBtn.disabled = false; };
+    fetch('upload.php', { method: 'POST', body: formData }).then(r => r.json()).then(data => {
+        if (!data.success) throw new Error(data.error || 'не удалось отправить файл');
+        const job = data.job; let tries = 0;
+        const tick = () => {
+            fetch('upload.php?action=status&job=' + encodeURIComponent(job)).then(r => r.json()).then(st => {
+                if (!st.success) throw new Error(st.error || 'нет связи с сервером');
+                if (st.state === 'error') throw new Error(st.error || 'ошибка пайплайна');
+                if (st.state === 'done' && st.video_filename) {
+                    $('status').innerHTML = '<span class="status-badge status-ok">Готово! Объектов: ' + (st.objects || 0) + '</span>';
+                    $('resultEmpty').style.display = 'none'; $('resultArea').style.display = 'block';
+                    $('resultVideo').src = 'results/' + st.video_filename + '?t=' + Date.now();
+                    uploadBtn.disabled = false; return;
+                }
+                const labels = { download: 'передача файла в WSL', torch: 'поиск лиц, номеров, гаджетов', paddle: 'распознавание и закрытие текста' };
+                const stage = labels[st.stage] || labels[st.phase] || 'обработка';
+                $('status').innerHTML = '<div style="display:flex;align-items:center;gap:10px;color:var(--hi)"><svg class="spin" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>Анонимизация: ' + stage + ' — ' + (st.percent || 0) + '%</div>';
+                if (++tries > 900) throw new Error('слишком долго; лог: upload.php?action=log&job=' + job);
+                setTimeout(tick, 2000);
+            }).catch(fail);
+        };
+        tick();
+    }).catch(fail);
+});
+$('unmaskBtn').addEventListener('click', () => {
+    const formData = new FormData();
+    formData.append('password', $('rolePassword').value);   // роль — из сессии, не из формы
+    $('unlockStatus').innerHTML = '<span class="status-badge status-warn">Проверка ключа...</span>';
+    fetch('api.php?action=auth', { method: 'POST', body: formData }).then(async r => {
+        const data = await r.json().catch(() => ({}));
+        if (r.ok && data.success) {
+            currentUnmask = true; currentGrant = data.grant || null;
+            $('unlockStatus').innerHTML = '<span class="status-badge status-ok">✅ Маска снята для ' + esc(currentRole) + '</span>';
+            if (streamOn) { stopStream(); streamOn = true; connectStream(); }
+        } else $('unlockStatus').innerHTML = '<span class="status-badge status-err">❌ ' + esc(data.error || 'Неверный ключ') + '</span>';
+    }).catch(() => $('unlockStatus').innerHTML = '<span class="status-badge status-err">Ошибка сети</span>');
+});
+
+/* ===== ДАННЫЕ ===== */
+const KEY_ICON = '<svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v4M15 12v3"/></svg>';
+function loadVault() {
+    fetch('api.php?action=vault').then(r => r.json()).then(data => {
+        if (!data.success) throw new Error('api');
+        $('vaultStatus').innerHTML = `<span class="status-badge ${safeClass(data.status_class)}">${esc(data.status)}</span>`;
+        $('statVault').textContent = $('vtCount').textContent = data.secrets.length;
+        $('vaultGrid').innerHTML = data.secrets.length
+            ? data.secrets.map(s => `<div class="secret">${KEY_ICON}<b>${esc(s.name)}</b><span class="u">${esc(s.updated)}</span><span class="status-badge status-ok">${esc(s.status)}</span></div>`).join('')
+            : '<div class="none">Секретов пока нет</div>';
+    }).catch(() => $('vaultStatus').innerHTML = '<span class="status-badge status-err">Ошибка</span>');
+}
+function loadHoneypot() {
+    fetch('api.php?action=honeypot').then(r => r.json()).then(data => {
+        if (!data.success) throw new Error('api');
+        const a = data.attacks;
+        $('statHoney').textContent = $('hpTotal').textContent = a.length;
+        $('hpIps').textContent = new Set(a.map(x => x.ip)).size;
+        $('hpLogin').textContent = a.length ? topOf(a.map(x => x.login)) : '—';
+        setBees(a); renderIps();
+        $('honeypotTable').querySelector('tbody').innerHTML = a.length
+            ? a.map(x => `<tr><td>${esc(x.time)}</td><td>${esc(x.ip)}</td><td>${esc(x.login)}</td><td>${esc(x.password)}</td><td><span class="status-badge status-err">${esc(x.status)}</span></td></tr>`).join('')
+            : emptyRow(5, 'Атак пока нет');
+    }).catch(() => $('honeypotTable').querySelector('tbody').innerHTML = emptyRow(5, 'Ошибка'));
+}
+const FILE_ICON = '<svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>';
+function loadYara() {
+    fetch('api.php?action=yara').then(r => r.json()).then(data => {
+        if (!data.success) throw new Error('api');
+        const r = data.results;
+        $('statYara').textContent = $('yrCount').textContent = r.length;
+        $('yrRules').textContent = new Set(r.map(x => x.rule)).size;
+        $('yPct').textContent = r.length ? r.length + ' совпад.' : 'чисто';
+        $('yGrid').innerHTML = r.length ? r.map(x => `<div class="ytile">${FILE_ICON}<div class="f">${esc(x.file)}</div><span class="r">${esc(x.rule)}</span></div>`).join('') : '';
+        $('yMsg').style.display = r.length ? 'none' : 'block'; $('yMsg').textContent = 'Совпадений не найдено';
+        $('yaraTable').querySelector('tbody').innerHTML = r.length
+            ? r.map(x => `<tr><td>${esc(x.file)}</td><td>${esc(x.rule)}</td><td><span class="status-badge status-err">${esc(x.status)}</span></td></tr>`).join('')
+            : emptyRow(3, 'Совпадений не найдено');
+        layoutYara();
+    }).catch(() => $('yaraTable').querySelector('tbody').innerHTML = emptyRow(3, 'Ошибка'));
+}
+function loadML() {
+    fetch('api.php?action=ml').then(r => r.json()).then(data => {
+        if (!data.success) throw new Error('api');
+        const e = data.events;
+        $('mlStatus').innerHTML = `<span class="status-badge ${safeClass(data.status_class)}">${esc(data.status)}</span>`;
+        $('statMl').textContent = $('mlCount').textContent = e.length;
+        $('mlTypes').textContent = new Set(e.map(x => x.type)).size;
+        setAnoms(e);
+        $('mlList').innerHTML = e.length
+            ? e.map(x => `<li><div class="tm">${esc(x.time)}</div><div><span class="status-badge status-err">${esc(x.type)}</span><div class="dt">${esc(x.details)}</div></div></li>`).join('')
+            : '<li><div></div><div class="dt">Аномалий не обнаружено</div></li>';
+    }).catch(() => $('mlList').innerHTML = '<li><div></div><div class="dt">Ошибка</div></li>');
+}
+
+/* ===== ЗАЩИТА ===== */
+const KNOWN = { 22: 'SSH', 53: 'DNS', 80: 'HTTP (Apache)', 443: 'HTTPS', 2222: 'SSH (WSL)', 8081: 'Поток torch-stream', 8200: 'Vault', 3306: 'MySQL (ZoneMinder)', 33060: 'MySQL X' };
+const PUBLIC_ADDR = a => ['0.0.0.0', '*', '::', '[::]'].includes(a);
+function setMeter(id, v, hot) { const m = $(id); m.style.width = Math.max(0, Math.min(100, v || 0)) + '%'; m.classList.toggle('hot', !!hot); }
+function sysRow(label, detail, ok, okText, badText, warn) {
+    const cls = ok ? 'status-ok' : (warn ? 'status-warn' : 'status-err');
+    return `<li><div>${esc(label)}<span class="sub">${esc(detail)}</span></div><span class="status-badge ${cls}">${esc(ok ? (okText || 'ОК') : (badText || 'Проблема'))}</span></li>`;
+}
+function loadSys() {
+    fetch('api.php?action=system').then(r => r.json()).then(d => {
+        if (!d.success) throw new Error(d.error || 'api');
+        const s = d.system || {}, checks = d.checks || [];
+
+        const failed = checks.filter(c => !c.ok);
+        $('statSys').textContent = d.score + '%';
+        $('sysScore').textContent = d.score + '%';
+        $('sysScoreS').textContent = failed.length ? `проблем: ${failed.length} из ${checks.length}` : `все ${checks.length} проверок пройдены`;
+        setMeter('mScore', d.score, d.score < 70);
+        $('sysCpu').textContent = (s.cpu || 0) + '%'; setMeter('mCpu', s.cpu, s.cpu > 80);
+        $('sysLoad').textContent = 'load: ' + (s.load || 0) + (d.host ? ' · ' + d.host.distro : '');
+        $('sysRam').textContent = (s.ram || 0) + '%'; setMeter('mRam', s.ram, s.ram > 85);
+        $('sysDisk').textContent = 'диск: ' + (s.disk || 0) + '%';
+        $('sysPing').innerHTML = s.ping ? '<span style="color:var(--hi)">есть</span>' : '<span style="color:var(--str)">нет</span>';
+        $('sysUp').textContent = 'аптайм: ' + (s.uptime || '—');
+
+        $('sysChecks').innerHTML = checks.length ? checks.map(c => sysRow(c.label, c.detail, c.ok, 'Пройдено', 'Провал', c.warn)).join('') : '<li>Нет данных</li>';
+
+        $('sysSvc').innerHTML = (d.services || []).map(x => sysRow(x.label, x.detail, x.active, 'Работает', 'Не работает')).join('') || '<li>Нет данных</li>';
+
+        const f = d.fail2ban || {};
+        let fh = '';
+        if (!f.active) { fh = '<div class="none">Fail2ban не активен</div>'; }
+        else {
+            fh += `<ul class="rows"><li><div>Параметры sshd<span class="sub">maxretry ${esc(f.params.maxretry)} · bantime ${esc(f.params.bantime)} с · findtime ${esc(f.params.findtime)} с</span></div><span class="status-badge status-ok">${f.jails.length} jail</span></li></ul>`;
+            fh += '<div class="tbl" style="margin-top:10px"><table><thead><tr><th>Jail</th><th>Сейчас (бан/провал)</th><th>Всего (бан/провал)</th></tr></thead><tbody>';
+            fh += f.jails.map(j => `<tr><td>${esc(j.name)}</td><td>${j.banned_now} / ${j.failed_now}</td><td>${j.banned_total} / ${j.failed_total}</td></tr>`).join('');
+            fh += '</tbody></table></div>';
+            if (f.banned_ips && f.banned_ips.length) fh += `<div class="none" style="text-align:left;padding:12px 0">Забанены: ${f.banned_ips.map(b => esc(b.ip)).join(', ')}</div>`;
+        }
+        $('sysF2b').innerHTML = fh;
+
+        const u = d.ufw || {};
+        let uh = `<ul class="rows"><li><div>Статус<span class="sub">входящие: ${esc(u.default_in)} · исходящие: ${esc(u.default_out)} · правил: ${esc(u.count)}</span></div><span class="status-badge ${u.active ? 'status-ok' : 'status-err'}">${u.active ? 'Активен' : 'Выключен'}</span></li></ul>`;
+        if (u.rules && u.rules.length) {
+            uh += '<div class="tbl" style="margin-top:10px"><table><thead><tr><th>Порт / сервис</th><th>Действие</th><th>Откуда</th></tr></thead><tbody>';
+            uh += u.rules.slice(0, 12).map(r => `<tr><td>${esc(r.to)}</td><td>${esc(r.action)} ${esc(r.direction)}</td><td>${esc(r.from)}</td></tr>`).join('');
+            uh += '</tbody></table></div>';
+        }
+        $('sysUfw').innerHTML = uh;
+
+        const sh = d.ssh || {};
+        $('sysSsh').innerHTML = [
+            sysRow('Порт', sh.port, true, sh.port),
+            sysRow('PermitRootLogin', sh.permit_root_login, sh.permit_root_login === 'no', 'Запрещён', 'Разрешён'),
+            sysRow('PasswordAuthentication', sh.password_authentication, sh.password_authentication === 'no', 'Выключен', 'Включён', true),
+            sysRow('PubkeyAuthentication', sh.pubkey_authentication, sh.pubkey_authentication === 'yes', 'Включён', 'Выключен'),
+            sysRow('MaxAuthTries', sh.max_auth_tries, sh.max_auth_tries <= 3, '≤ 3', '> 3', true),
+            sysRow('X11Forwarding', sh.x11_forwarding, sh.x11_forwarding === 'no', 'Выключен', 'Включён', true),
+            sysRow('PermitEmptyPasswords', sh.permit_empty_passwords, sh.permit_empty_passwords === 'no', 'Запрещены', 'Разрешены')
+        ].join('');
+
+        const c = d.crypto || {}, up = d.updates || {}, w = d.web || {};
+        let ch = '';
+        ch += (c.volumes && c.volumes.length)
+            ? c.volumes.map(v => sysRow('LUKS «' + v.name + '»', v.device + (v.mounted ? ' · смонтирован' : ' · не смонтирован'), v.opened, 'Открыт', 'Закрыт', true)).join('')
+            : sysRow('LUKS', c.luks_devices && c.luks_devices.length ? 'устройства: ' + c.luks_devices.join(', ') : 'зашифрованных томов нет', !!(c.luks_devices && c.luks_devices.length), 'Есть', 'Нет', true);
+        ch += sysRow('unattended-upgrades', up.unattended ? 'активен' : 'выключен', up.unattended, 'Включено', 'Выключено', true);
+        ch += sysRow('Пакеты к обновлению', `${up.upgradable} всего · security: ${up.security}`, up.security === 0, 'Актуально', 'Есть обновления', true);
+        ch += sysRow('Индексы apt', up.last_update || '—', true, '—');
+        ch += sysRow('Заголовки безопасности', Object.keys(w.headers || {}).filter(k => /x-frame-options|x-content-type-options|referrer-policy/.test(k)).length + ' из 3', !!(w.headers && w.headers['x-frame-options'] && w.headers['x-content-type-options']), 'Есть', 'Нет', true);
+        ch += sysRow('Apache', 'ServerTokens ' + (w.server_tokens || '?') + ' · ServerSignature ' + (w.server_signature || '?'), (w.server_tokens || '').toLowerCase() === 'prod', 'Скрыта', 'Раскрыта', true);
+        ch += sysRow('MySQL', 'bind: ' + ((d.mysql && d.mysql.binds || []).join(', ') || '—'), !!(d.mysql && d.mysql.local_only), 'Только localhost', 'Наружу', true);
+        $('sysCrypto').innerHTML = ch;
+
+        const a = d.auth || {};
+        let ah = '';
+        ah += sysRow('Пользователи с sudo', (a.sudo_users || []).join(', ') || '—', true, '—');
+        ah += sysRow('Активные сессии', (a.sessions || []).length + ' шт.', true, String((a.sessions || []).length));
+        ah += (a.last_failed && a.last_failed.length)
+            ? a.last_failed.slice(0, 4).map(x => sysRow('Неудачный вход: ' + x.user, x.ip + ' · ' + x.raw, false, '', 'btmp', true)).join('')
+            : sysRow('Неудачные входы', 'в btmp нет записей', true, 'Чисто');
+        $('sysAuth').innerHTML = ah;
+
+        let rh = (d.remote || []).map(x => sysRow(x.label, x.detail, x.ok, 'Доступен', 'Недоступен')).join('');
+        if (d.wsl_docker === false) rh += sysRow('Docker Desktop (WSL)', 'CLI недоступен — контейнеры vault/stream остановлены', false, '', 'Не запущен', true);
+        (d.remote_containers || []).forEach(x => { rh += sysRow('WSL · ' + x.name, x.status, /Up/.test(x.status), 'Работает', 'Остановлен'); });
+        (d.containers || []).forEach(x => { rh += sysRow('Docker · ' + x.name, x.status, /Up/.test(x.status), 'Работает', 'Остановлен'); });
+        $('sysRemote').innerHTML = rh || '<li>Нет данных</li>';
+
+        $('sysPorts').innerHTML = d.ports.length ? d.ports.map(p => {
+            const bad = p.public && !KNOWN[p.port] && p.proto === 'tcp';
+            return `<tr><td>${esc(p.proto)}</td><td>${esc(p.addr)}</td><td>${esc(p.port)}</td><td>${esc(KNOWN[p.port] || 'неизвестно')}</td><td><span class="status-badge ${bad ? 'status-warn' : 'status-ok'}">${bad ? 'Проверить' : (p.public ? 'Наружу' : 'Локально')}</span></td></tr>`;
+        }).join('') : emptyRow(5, 'Нет данных');
+        drawStrings();
+    }).catch(e => { $('statSys').textContent = '!'; $('sysPorts').innerHTML = emptyRow(5, 'Ошибка: ' + (e && e.message)); });
+}
+function drawStrings() {
+    const board = $('board'), svg = $('strings'); if (!board || !board.offsetWidth) return;
+    const br = board.getBoundingClientRect(), pins = [...board.querySelectorAll('.pin')].map(p => { const r = p.getBoundingClientRect(); return [r.left - br.left + 7, r.top - br.top + 7]; });
+    let d = '';
+    for (let i = 0; i < pins.length - 1; i++) { const [x1, y1] = pins[i], [x2, y2] = pins[i + 1]; d += `<path d="M${x1} ${y1} Q${(x1 + x2) / 2} ${Math.max(y1, y2) + 46} ${x2} ${y2}"/>`; }
+    svg.innerHTML = d;
+}
+/* ===== ЖУРНАЛ АУДИТА (задача 2) ===== */
+const AUDIT_LABELS = { login: 'Вход', logout: 'Выход', unmask: 'Снятие маски', upload: 'Загрузка файла', job_start: 'Старт задания', job_end: 'Конец задания', access_denied: 'Отказ доступа', clean: 'Очистка' };
+function auditDetails(d) {
+    if (d === null || d === undefined) return '';
+    if (typeof d !== 'object') return String(d);
+    return Object.keys(d).map(k => {
+        let v = d[k];
+        if (v && typeof v === 'object') v = JSON.stringify(v);
+        return k + '=' + v;
+    }).join(', ');
+}
+function loadAudit() {
+    fetch('api.php?action=audit&limit=50').then(r => r.json()).then(d => {
+        if (!d.success) throw new Error(d.error || 'api');
+        const rows = (d.entries || []).slice().reverse();
+        $('auditRows').innerHTML = rows.length ? rows.map(e => {
+            let t = e.ts; const dt = new Date(t); if (!isNaN(dt)) t = dt.toLocaleString('ru-RU');
+            const act = AUDIT_LABELS[e.action] || e.action;
+            const h = String(e.hash || '');
+            return `<tr><td>${esc(e.line)}</td><td>${esc(t)}</td><td>${esc(e.user)}</td><td>${esc(e.role)}</td><td title="${esc(e.action)}">${esc(act)}</td><td>${esc(auditDetails(e.details))}</td><td title="${esc(h)}"><code>${esc(h.slice(0, 12))}…</code></td></tr>`;
+        }).join('') : emptyRow(7, 'Журнал пуст');
+    }).catch(() => { $('auditRows').innerHTML = emptyRow(7, 'Ошибка загрузки журнала'); });
+}
+$('auditVerifyBtn').addEventListener('click', () => {
+    $('auditStatus').className = 'status-badge status-warn';
+    $('auditStatus').textContent = 'Проверка...';
+    fetch('api.php?action=audit_verify').then(r => r.json()).then(d => {
+        if (d.ok) {
+            $('auditStatus').className = 'status-badge status-ok';
+            $('auditStatus').textContent = 'Целостность подтверждена: ' + d.count + ' записей';
+        } else {
+            $('auditStatus').className = 'status-badge status-err';
+            $('auditStatus').textContent = 'Нарушение в строке ' + d.broken_at + (d.error ? ' (' + d.error + ')' : '');
+        }
+        loadAudit();
+    }).catch(() => { $('auditStatus').className = 'status-badge status-err'; $('auditStatus').textContent = 'Ошибка сети'; });
+});
+function loadMfa() {
+    fetch('auth.php?action=me').then(r => r.json()).then(m => {
+        if (!m || !m.logged_in) return;
+        const on = !!m.mfa_enabled;
+        $('mfaState').innerHTML = on
+            ? '<span class="status-badge status-ok">MFA включён</span> Вход требует 6-значный код TOTP или резервный код.'
+            : '<span class="status-badge status-warn">MFA не включён</span> Рекомендуется включить второй фактор.';
+        $('mfaSetupBtn').style.display = on ? 'none' : '';
+        if (on) $('mfaSetupBox').style.display = 'none';
+    }).catch(() => {});
+}
+$('waRegisterBtn').addEventListener('click', webauthnRegister);
+$('mfaSetupBtn').addEventListener('click', async () => {
+    $('mfaMsg').textContent = 'Генерация секрета...';
+    try {
+        const r = await fetch('auth.php?action=mfa_setup', { method: 'POST' });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok || !d.success) { $('mfaMsg').textContent = d.error || 'Ошибка настройки MFA'; return; }
+        $('mfaSecret').textContent = d.secret;
+        $('mfaUri').textContent = d.otpauth_uri;
+        $('mfaSetupBox').style.display = '';
+        $('mfaSetupBtn').style.display = 'none';
+        $('mfaBackup').style.display = 'none';
+        $('mfaMsg').textContent = 'Добавьте секрет в приложение и введите код для подтверждения.';
+        $('mfaEnrollCode').focus();
+    } catch (e) { $('mfaMsg').textContent = 'Ошибка сети'; }
+});
+$('mfaEnableBtn').addEventListener('click', async () => {
+    const code = $('mfaEnrollCode').value.trim();
+    if (!code) { $('mfaMsg').textContent = 'Введите код из приложения'; return; }
+    try {
+        const r = await fetch('auth.php?action=mfa_enable', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: new URLSearchParams({ code }),
+        });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok || !d.success) {
+            $('mfaMsg').textContent = d.error || 'Неверный код';
+            $('mfaEnrollCode').value = ''; $('mfaEnrollCode').focus();
+            return;
+        }
+        $('mfaSetupBox').style.display = 'none';
+        $('mfaBackup').textContent = 'Резервные коды (сохраните один раз, каждый действует до использования):\n\n' + (d.backup_codes || []).join('\n');
+        $('mfaBackup').style.display = '';
+        $('mfaMsg').textContent = d.message || 'MFA включён';
+        $('mfaState').innerHTML = '<span class="status-badge status-ok">MFA включён</span> Вход требует 6-значный код TOTP или резервный код.';
+        $('mfaSetupBtn').style.display = 'none';
+    } catch (e) { $('mfaMsg').textContent = 'Ошибка сети'; }
+});
+
+function refreshAll() { loadVault(); loadHoneypot(); loadYara(); loadML(); loadSys(); loadAudit(); loadMfa(); loadWebauthn(); $('lastUpdate').textContent = new Date().toLocaleTimeString('ru-RU'); }
+
+/* ===== ПОДСКАЗКИ ML ===== */
+(function () {
+    const tip = $('mlTip');
+    const pos = a => ({ x: ml.W / 2 + Math.cos(a.ang) * ml.W * .35 * a.rf, y: ml.H * .52 + Math.sin(a.ang) * ml.H * .35 * a.rf });
+    ml.canvas.addEventListener('mousemove', e => {
+        const r = ml.canvas.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top; let best = null, bd = 16;
+        ml.anoms.forEach(a => { const p = pos(a), d = Math.hypot(mx - p.x, my - p.y); if (d < bd) { bd = d; best = { a, p }; } });
+        if (best) {
+            ml.tipKey = best.a.e.time + best.a.e.details; tip.style.display = 'block';
+            tip.innerHTML = '<b>' + esc(best.a.e.type) + ' · ' + best.a.score + '</b>' + esc(best.a.e.details) + '<br><small>' + esc(best.a.e.time) + '</small>';
+            tip.style.left = Math.max(4, Math.min(r.width - tip.offsetWidth - 4, best.p.x + 14)) + 'px';
+            tip.style.top = Math.max(4, best.p.y - tip.offsetHeight - 10) + 'px';
+        } else { ml.tipKey = null; tip.style.display = 'none'; }
+    });
+    ml.canvas.addEventListener('mouseleave', () => { ml.tipKey = null; tip.style.display = 'none'; });
+})();
+
+/* ===== СТАРТ ===== */
+function boot() { if (booted) return; booted = true; show(location.hash.slice(1)); loadZMEvents(); refreshAll(); refreshTimer = setInterval(refreshAll, 20000); }
+window.onload = function () {
+    fetch('auth.php?action=me').then(r => r.json()).then(m => {
+        if (m && m.logged_in) {
+            currentUser = m.user; applyRole(m.role);
+            document.body.classList.remove('locked'); sizeBG(); boot();
+        } else if (m && m.mfa_required) {
+            $('loginErr').innerHTML = '<span class="status-badge status-warn">Введите код из приложения-аутентификатора</span>';
+            showMfaStage(true, m.user);
+        } else if (m && m.webauthn_required) {
+            $('loginErr').innerHTML = '<span class="status-badge status-warn">Подтвердите вход ключом WebAuthn</span>';
+            showWaStage(true, m.user);
+        }
+    }).catch(() => {});
+};
+</script>
+</body>
+</html>

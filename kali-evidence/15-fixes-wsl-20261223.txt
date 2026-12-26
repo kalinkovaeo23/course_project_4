@@ -1,0 +1,47 @@
+=== date ===
+2026-12-23T11:52:48+03:00
+DESKTOP-NDQ4JFK
+=== containers ===
+gdpr_torch_stream | Up 10 minutes | 127.0.0.1:8081->8081/tcp
+gdpr_job_api_paddle | Up 28 minutes | 0.0.0.0:8091->8091/tcp, [::]:8091->8091/tcp
+gdpr_job_api_torch | Up 28 minutes | 0.0.0.0:8090->8090/tcp, [::]:8090->8090/tcp
+gdpr_vault | Up 19 minutes | 0.0.0.0:8200->8200/tcp, [::]:8200->8200/tcp
+=== keys directory (must be empty of shares) ===
+total 8
+drwxr-xr-x 2 kate kate 4096 Dec 23 11:32 .
+drwxr-xr-x 8 kate kate 4096 Dec 23 11:32 ..
+=== key restore via Vault (no disk writes) ===
+[torch] Ключ восстановлен из 2 долей Шамира (Vault, AppRole); на диск доли не сохраняются
+key_len 32
+=== keys after restore ===
+total 8
+drwxr-xr-x 2 kate kate 4096 Dec 23 11:32 .
+drwxr-xr-x 8 kate kate 4096 Dec 23 11:32 ..
+=== sshd effective ===
+maxauthtries 3
+permitrootlogin no
+pubkeyauthentication yes
+passwordauthentication no
+kbdinteractiveauthentication no
+x11forwarding no
+macs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com,umac-128-etm@openssh.com
+=== SSH without auth (WSL) ===
+kate@127.0.0.1: Permission denied (publickey).
+=== listeners 8081 on WSL ===
+LISTEN 0      4096       127.0.0.1:8081      0.0.0.0:*                                                         
+=== reverse tunnel service ===
+active
+=== raw 8081 from WSL (must fail) ===
+RAW_8081_CLOSED
+=== HTTP 80 from WSL ===
+HTTP/1.1 301 Moved Permanently
+Location: https://192.168.56.240/
+=== HTTPS 443 from WSL (with lab CA) ===
+HTTP/1.1 200 OK
+X-Frame-Options: SAMEORIGIN
+X-Content-Type-Options: nosniff
+Referrer-Policy: strict-origin-when-cross-origin
+Strict-Transport-Security: max-age=31536000
+=== TLS verify with IP SAN ===
+https_with_ca=200
+=== END ===

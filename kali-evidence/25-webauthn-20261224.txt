@@ -1,0 +1,23 @@
+=== WebAuthn (FIDO2) — юнит-тест без браузера (серверная часть) ===
+Дата: 24.12.2026, videoserver
+Сценарий: пароль + TOTP (operator) -> регистрация ES256-ключа (CBOR attestation none)
+-> assertion (вход по ключу). Все проверки на стороне PHP (webauthn.php/webauthn_lib.php).
+
+1) Вход по паролю: 401, mfa_required=true
+2) TOTP: 200
+3) register_begin: 200, rp=videoserver, challenge выдан
+4) register_finish с подменённым challenge: 401 'Просроченный или повторно использованный challenge'
+5) register_finish (правильный): 200 'WebAuthn-ключ зарегистрирован'
+6) login_begin: 200, allowCredentials=[1]
+7) login_finish (правильная подпись): 200 success, webauthn=true
+8) login_finish повтор с тем же challenge: 401 'Просроченный или повторно использованный challenge'
+9) login_finish чужой origin (https://evil.example): 401 'Неверные данные клиента: wrong_origin'
+10) login_finish чужая подпись: 401 'Подпись WebAuthn не прошла проверку'
+11) /auth.php?action=me после WebAuthn: logged_in=true, mfa_enabled=true, webauthn_enabled=true
+12) Аудит: webauthn login_started/failed/verified; цепочка валидна (audit_verify ok=true, count=512)
+
+=== записи аудита webauthn (фрагмент) ===
+{"ts": "2026-12-23T22:28:17+00:00", "user": "operator", "role": "operator", "action": "webauthn", "details": {"result": "verified", "sign_count": 4, "ip": "127.0.0.1"}}
+{"ts": "2026-12-23T22:28:17+00:00", "user": "operator", "role": "operator", "action": "webauthn", "details": {"result": "failed", "reason": "bad_signature", "login": "operator"}}
+{"ts": "2026-12-23T22:28:17+00:00", "user": "operator", "role": "operator", "action": "webauthn", "details": {"result": "failed", "reason": "wrong_origin", "login": "operator"}}
+{"ts": "2026-12-23T22:28:17+00:00", "user": "operator", "role": "operator", "action": "webauthn", "details": {"result": "login_started"}}

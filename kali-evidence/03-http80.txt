@@ -1,0 +1,14 @@
+=== HTTP 80 LOGIN ===
+http_login=200
+http_me={"logged_in":true,"user":"operator","role":"operator"}
+http_audit=200
+set-cookie-over-http:
+Set-Cookie: gdpr_sid=<redacted>; path=/; HttpOnly; SameSite=Lax
+Set-Cookie: gdpr_sid=<redacted>; path=/; HttpOnly; SameSite=Lax
+=== HTTPS SESSION ===
+https_me={"logged_in":true,"user":"operator","role":"operator"}
+https_vault={"success":true,"status":"Работает (Unsealed)","status_class":"status-ok","secrets":[{"name":"secret\/gdpr\/mysql","updated":"20.11.2026 17:49","fields":["root","zm"],"status":"Active"},{"name":"secret\/gdpr\/rtsp","updated":"20.11.2026 17:49","fields":["url","user"],"status":"Active"},{"nam
+https_audit=200
+set-cookie-over-https:
+Set-Cookie: gdpr_sid=<redacted>; path=/; secure; HttpOnly; SameSite=Lax
+Set-Cookie: gdpr_sid=<redacted>; path=/; secure; HttpOnly; SameSite=Lax

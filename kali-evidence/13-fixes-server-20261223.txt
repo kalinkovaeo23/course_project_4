@@ -1,0 +1,101 @@
+=== date ===
+2026-12-23T09:08:10+00:00
+videoserver
+=== listeners 22/80/443 ===
+LISTEN 0      4096         0.0.0.0:22         0.0.0.0:*          
+LISTEN 0      511                *:80               *:*          
+LISTEN 0      4096            [::]:22            [::]:*          
+LISTEN 0      511                *:443              *:*          
+=== HTTP 80 root ===
+HTTP/1.1 301 Moved Permanently
+Date: Wed, 23 Dec 2026 09:08:10 GMT
+Server: Apache
+X-Frame-Options: SAMEORIGIN
+X-Content-Type-Options: nosniff
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: geolocation=(), microphone=(), camera=()
+Location: https://192.168.56.240/
+=== HTTP 80 /ws ===
+HTTP/1.1 301 Moved Permanently
+Date: Wed, 23 Dec 2026 09:08:10 GMT
+Server: Apache
+X-Frame-Options: SAMEORIGIN
+X-Content-Type-Options: nosniff
+Referrer-Policy: strict-origin-when-cross-origin
+=== HTTPS 443 security headers ===
+HTTP/1.1 200 OK
+X-Frame-Options: SAMEORIGIN
+X-Content-Type-Options: nosniff
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: geolocation=(), microphone=(), camera=()
+Strict-Transport-Security: max-age=31536000
+=== certificate SAN ===
+subject=C = BY, ST = Grodno, L = Grodno, O = GDPR Lab, OU = Video Security, CN = videoserver
+issuer=C = BY, ST = Grodno, L = Grodno, O = GDPR Lab, OU = Security, CN = GDPR Lab Root CA
+notBefore=Dec 23 08:30:10 2026 GMT
+notAfter=Dec 23 08:30:10 2027 GMT
+X509v3 Subject Alternative Name: 
+    DNS:videoserver, DNS:localhost, IP Address:192.168.56.240, IP Address:192.168.56.50, IP Address:127.0.0.1
+=== TLS verify with lab CA (IP SAN) ===
+https_with_ca=200
+=== sshd effective ===
+maxauthtries 3
+permitrootlogin no
+pubkeyauthentication yes
+passwordauthentication no
+kbdinteractiveauthentication no
+x11forwarding no
+macs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com,umac-128-etm@openssh.com
+allowusers kate
+=== SSH server without auth ===
+kate@127.0.0.1: Permission denied (publickey).
+=== LUKS ===
+-rw------- 1 root root 64 Dec 23 08:43 /etc/luks-zm.key
+zm_crypt UUID=09b05f17-7cad-472f-a551-e218ea643777 /etc/luks-zm.key luks,nofail
+/dev/mapper/zm_crypt /mnt/zm-encrypted ext4 defaults,nofail 0 2
+/dev/mapper/zm_crypt is active and is in use.
+  type:    LUKS2
+  device:  /dev/sdb
+/dev/mapper/zm_crypt  9.8G  190M  9.1G   3% /mnt/zm-encrypted
+=== services ===
+apache2=active
+mysql=active
+=== ufw ===
+Status: active
+Logging: on (low)
+Default: deny (incoming), allow (outgoing), deny (routed)
+New profiles: skip
+
+To                         Action      From
+--                         ------      ----
+80/tcp                     ALLOW IN    Anywhere                  
+80                         ALLOW IN    192.168.56.0/24           
+443                        ALLOW IN    192.168.56.0/24           
+80/tcp on enp0s9           ALLOW IN    Anywhere                  
+22/tcp                     ALLOW IN    192.168.56.0/24            # SSH from lab subnet
+=== fail2ban ===
+Status
+|- Number of jail:	5
+`- Jail list:	apache-auth, apache-badbots, apache-noscript, apache-overflows, sshd
+=== pending updates ===
+0
+=== nmap server ports ===
+PORT    STATE SERVICE
+22/tcp  open  ssh
+80/tcp  open  http
+443/tcp open  https
+
+Nmap done: 1 IP address (1 host up) scanned in 13.03 seconds
+=== nmap host ports ===
+PORT     STATE    SERVICE
+22/tcp   filtered ssh
+2222/tcp filtered EtherNetIP-1
+8081/tcp filtered blackice-icecap
+8090/tcp open     opsmessaging
+8091/tcp open     jamlink
+8200/tcp filtered trivnet1
+
+Nmap done: 1 IP address (1 host up) scanned in 14.23 seconds
+=== root audit (sec-audit) ===
+{"success": true, "generated": "2026-12-23 09:08:39", "host": {"hostname": "videoserver", "kernel": "6.8.0-163-generic", "distro": "Ubuntu 24.04.5 LTS"}, "system": {"cpu": 2.1, "ram": 22.5, "disk": 71.5, "load": 1.14, "uptime": "0ч 1м", "ping": true}, "score": 100, "checks": [{"id": "ufw", "label": "Межсетевой экран UFW", "ok": true, "warn": false, "detail": "правил: 9 · входящие по умолчанию: deny", "hint": "ufw enable / ufw default deny incoming", "weight": 10}, {"id": "ssh_scope", "label": "SSH не открыт всему миру", "ok": true, "warn": false, "detail": "22/tcp ограничен подсетью", "hint": "ufw delete allow 22/tcp && ufw allow from 192.168.56.0/24 to any port 22", "weight": 6}, {"id": "f2b", "label": "Fail2ban запущен", "ok": true, "warn": false, "detail": "jail'ов: 5", "hint": "systemctl enable --now fail2ban", "weight": 10}, {"id": "f2b_sshd", "label": "Jail sshd активен", "ok": true, "warn": false, "detail": "забанено сейчас: 0 · всего: 0", "hint": "enabled = true в /etc/fail2ban/jail.local", "weight": 4}, {"id": "ssh_root", "label": "Root-логин по SSH запрещён", "ok": true, "warn": false, "detail": "PermitRootLogin no", "hint": "PermitRootLogin no в /etc/ssh/sshd_config", "weight": 10}, {"id": "ssh_pw", "label": "Вход по паролю отключён", "ok": true, "warn": false, "detail": "PasswordAuthentication no", "hint": "PasswordAuthentication no (сначала настроить ключи!)", "weight": 8}, {"id": "ssh_tries", "label": "MaxAuthTries ≤ 3", "ok": true, "warn": false, "detail": "MaxAuthTries 3", "hint": "MaxAuthTries 3", "weight": 4}, {"id": "ssh_x11", "label": "X11Forwarding выключен", "ok": true, "warn": false, "detail": "X11Forwarding no", "hint": "X11Forwarding no", "weight": 3}, {"id": "mysql", "label": "MySQL слушает только localhost", "ok": true, "warn": false, "detail": "bind-address: 127.0.0.1, 127.0.0.1", "hint": "bind-address = 127.0.0.1", "weight": 6}, {"id": "apache_tokens", "label": "Apache скрывает версию", "ok": true, "warn": false, "detail": "ServerTokens Prod · ServerSignature Off", "hint": "ServerTokens Prod, ServerSignature Off", "weight": 5}, {"id": "headers", "label": "Заголовки безопасности", "ok": true, "warn": false, "detail": "есть: x-frame-options, x-content-type-options, referrer-policy из 3", "hint": "Header always set X-Frame-Options/X-Content-Type-Options/Referrer-Policy", "weight": 6}, {"id": "tls", "label": "HTTPS включён", "ok": true, "warn": false, "detail": "TLS-модуль есть · порт 443 открыт", "hint": "Настроить Let's Encrypt / самоподписанный сертификат", "weight": 6}, {"id": "luks", "label": "Диск архива зашифрован (LUKS)", "ok": true, "warn": false, "detail": "томов: 1 · LUKS-устройств: 1", "hint": "cryptsetup luksFormat /dev/sdb", "weight": 8}, {"id": "luks_mount", "label": "Зашифрованный том смонтирован", "ok": true, "warn": true, "detail": "смонтирован", "hint": "cryptsetup luksOpen /dev/sdb zm_crypt && mount /dev/mapper/zm_crypt /mnt/zm-encrypted", "weight": 3}, {"id": "auto_upd", "label": "Автообновления включены", "ok": true, "warn": false, "detail": "unattended-upgrades активен", "hint": "dpkg-reconfigure unattended-upgrades", "weight": 5}, {"id": "upd_sec", "label": "Нет просроченных security-обновлений", "ok": true, "warn": false, "detail": "к обновлению: 0 · из них security: 0", "hint": "apt update && apt upgrade", "weight": 5}, {"id": "docker_priv", "label": "Контейнеры без --privileged", "ok": true, "warn": false, "detail": "проверено: нет контейнеров", "hint": "Убрать --privileged, добавить только нужные capabilities", "weight": 4}], "services": [{"unit": "apache2", "label": "Apache (веб)", "active": true, "state": "active", "detail": "apache2: active"}, {"unit": "zoneminder", "label": "ZoneMinder", "active": false, "state": "inactive", "detail": "zoneminder: inactive"}, {"unit": "mysql", "label": "MySQL", "active": true, "state": "active", "detail": "mysql: active"}, {"unit": "ssh", "label": "SSH-сервер", "active": true, "state": "active", "detail": "ssh: active"}, {"unit": "fail2ban", "label": "Fail2ban", "active": true, "state": "active", "detail": "fail2ban: active"}, {"unit": "docker", "label": "Docker", "active": true, "state": "active", "detail": "docker: active · контейнеров: 0"}, {"unit": "cron", "label": "Cron", "active": true, "state": "active", "detail": "cron: active"}], "containers": [], "ports": [{"proto": "tcp", "addr": "0.0.0.0", "port": 22, "public": true}, {"proto": "tcp", "addr": "[::]", "port": 22, "public": true}, {"proto": "tcp", "addr": "127.0.0.54", "port": 53, "public": false}, {"proto": "tcp", "addr": "127.0.0.53%lo", "port": 53, "public": false}, {"proto": "udp", "addr": "127.0.0.54", "port": 53, "public": false}, {"proto": "udp", "addr": "127.0.0.53%lo", "port": 53, "public": false}, {"proto": "udp", "addr": "10.0.2.15%enp0s3", "port": 68, "public": false}, {"proto": "tcp", "addr": "*", "port": 80, "public": true}, {"proto": "tcp", "addr": "*", "port": 443, "public": true}, {"proto": "tcp", "addr": "127.0.0.1", "port": 3306, "public": false}, {"proto": "tcp", "addr": "127.0.0.1", "port": 18081, "public": false}, {"proto": "tcp", "addr": "127.0.0.1", "port": 33060, "public": false}, {"proto": "tcp", "addr": "127.0.0.1", "port": 42625, "public": false}], "ufw": {"active": true, "default_in": "deny", "default_out": "allow", "rules": [{"to": "80/tcp", "action": "ALLOW", "direction": "IN", "from": "Anywhere"}, {"to": "80", "action": "ALLOW", "direction": "IN", "from": "192.168.56.0/24"}, {"to": "443", "action": "ALLOW", "direction": "IN", "from": "192.168.56.0/24"}, {"to": "80/tcp on enp0s9", "action": "ALLOW", "direction": "IN", "from": "Anywhere"}, {"to": "22/tcp", "action": "ALLOW", "direction": "IN", "from": "192.168.56.0/24            # SSH from lab subnet"}, {"to": "443/tcp", "action": "ALLOW", "direction": "IN", "from": "Anywhere                   # HTTPS"}, {"to": "80/tcp (v6)", "action": "ALLOW", "direction": "IN", "from": "Anywhere (v6)"}, {"to": "80/tcp (v6) on enp0s9", "action": "ALLOW", "direction": "IN", "from": "Anywhere (v6)"}, {"to": "443/tcp (v6)", "action": "ALLOW", "direction": "IN", "from": "Anywhere (v6)              # HTTPS"}], "raw_ok": true, "count": 9}, "fail2ban": {"active": true, "jails": [{"name": "apache-auth", "failed_now": 0, "failed_total": 0, "banned_now": 0, "banned_total": 0}, {"name": "apache-badbots", "failed_now": 0, "failed_total": 0, "banned_now": 0, "banned_total": 0}, {"name": "apache-noscript", "failed_now": 0, "failed_total": 0, "banned_now": 0, "banned_total": 0}, {"name": "apache-overflows", "failed_now": 0, "failed_total": 0, "banned_now": 0, "banned_total": 0}, {"name": "sshd", "failed_now": 0, "failed_total": 0, "banned_now": 0, "banned_total": 0}], "params": {"maxretry": 5, "bantime": 3600, "findtime": 600}, "banned_ips": []}, "ssh": {"port": "22", "permit_root_login": "no", "password_authentication": "no", "pubkey_authentication": "yes", "max_auth_tries": 3, "x11_forwarding": "no", "permit_empty_passwords": "no", "allow_users": "kate"}, "auth": {"last_failed": [], "sessions": [{"user": "kate", "tty": "pts/0", "from": "(192.168.56.1)", "since": "2026-12-23 09:08"}, {"user": "kate", "tty": "pts/1", "from": "(192.168.56.1)", "since": "2026-12-23 09:08"}], "sudo_users": ["kate"], "ssh_group": []}, "crypto": {"volumes": [{"name": "zm_crypt", "device": "UUID=09b05f17-7cad-472f-a551-e218ea643777", "opened": true, "mounted": true, "mapper": "/dev/mapper/zm_crypt"}], "luks_devices": ["sdb"]}, "updates": {"unattended": true, "upgradable": 0, "security": 0, "last_update": "23.12.2026 08:47"}, "web": {"headers": {"date": "Wed, 23 Dec 2026 09:08:40 GMT", "server": "Apache", "x-frame-options": "SAMEORIGIN", "x-content-type-options": "nosniff", "referrer-policy": "strict-origin-when-cross-origin", "permissions-policy": "geolocation=(), microphone=(), camera=()", "location": "https://192.168.56.240/", "content-type": "text/html; charset=iso-8859-1"}, "server_tokens": "Prod", "server_signature": "Off", "ssl_module": true, "server": "Apache"}, "mysql": {"binds": ["127.0.0.1", "127.0.0.1"], "local_only": true}, "sysctl": {"kernel.randomize_va_space": "2", "net.ipv4.tcp_syncookies": "1", "net.ipv4.ip_forward": "1", "net.ipv4.conf.all.rp_filter": "2", "net.ipv4.conf.all.accept_redirects": "0"}, "docker": {"checked": [], "privileged": []}, "elapsed": 2.3}
+=== END ===

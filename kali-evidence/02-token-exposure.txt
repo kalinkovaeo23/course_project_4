@@ -1,0 +1,21 @@
+=== 1. SSH AUTH METHODS (no auth) ===
+server_ssh=kate@192.168.56.240: Permission denied (publickey).
+wsl_ssh_2222=kate@192.168.56.1: Permission denied (publickey,password).
+=== 2. RAW STREAM PORT 8081 ===
+curl: (56) Recv failure: Connection reset by peer
+raw_8081_http=000
+=== 3. HTTP 80 ===
+HTTP/1.1 200 OK
+Date: Sun, 20 Dec 2026 23:41:21 GMT
+Server: Apache
+X-Frame-Options: SAMEORIGIN
+X-Content-Type-Options: nosniff
+=== 4. TOKEN + RATE LIMIT ===
+health_no_token=200
+status_with_token=200
+30x_enqueue_with_token:
+      5 400
+     25 429
+429_headers:
+HTTP/1.1 429 Too Many Requests
+Retry-After: 12

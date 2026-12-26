@@ -1,0 +1,151 @@
+=== NMAP SERVER SERVICES/SCRIPTS ===
+Starting Nmap 7.95 ( https://nmap.org ) at 2026-12-21 02:46 +03
+Nmap scan report for 192.168.56.240
+Host is up (0.0013s latency).
+
+PORT    STATE SERVICE  VERSION
+22/tcp  open  ssh      OpenSSH 9.6p1 Ubuntu 3ubuntu13.20 (Ubuntu Linux; protocol 2.0)
+| ssh-hostkey: 
+|   256 a3:95:a8:96:2e:0f:41:92:f1:c2:4d:d6:29:1d:20:49 (ECDSA)
+|_  256 b9:71:e6:0f:c1:86:2b:30:ac:12:ba:f2:a9:6c:d9:b7 (ED25519)
+80/tcp  open  http     Apache httpd
+|_http-title: GDPR Security Dashboard
+443/tcp open  ssl/http Apache httpd
+|_http-title: GDPR Security Dashboard
+| ssl-cert: Subject: commonName=videoserver/organizationName=GDPR Lab/stateOrProvinceName=Grodno/countryName=BY
+| Subject Alternative Name: DNS:videoserver, DNS:localhost, IP Address:192.168.56.50, IP Address:127.0.0.1
+| Not valid before: 2026-11-20T17:29:44
+|_Not valid after:  2029-02-22T17:29:44
+MAC Address: 08:00:27:6B:92:FE (PCS Systemtechnik/Oracle VirtualBox virtual NIC)
+Service Info: OS: Linux; CPE: cpe:/o:linux:linux_kernel
+
+Service detection performed. Please report any incorrect results at https://nmap.org/submit/ .
+Nmap done: 1 IP address (1 host up) scanned in 46.05 seconds
+=== NMAP HOST SERVICES ===
+Starting Nmap 7.95 ( https://nmap.org ) at 2026-12-21 02:47 +03
+Nmap scan report for 192.168.56.1
+Host is up (0.00041s latency).
+
+PORT     STATE    SERVICE    VERSION
+2222/tcp open     ssh        OpenSSH 10.2p1 Ubuntu 2ubuntu3.8 (Ubuntu Linux; protocol 2.0)
+8081/tcp open     tcpwrapped
+8090/tcp open     http       BaseHTTPServer 0.6 (Python 3.12.3)
+8091/tcp open     http       BaseHTTPServer 0.6 (Python 3.12.3)
+8200/tcp filtered trivnet1
+MAC Address: 0A:00:27:00:00:0E (Unknown)
+Service Info: OS: Linux; CPE: cpe:/o:linux:linux_kernel
+
+Service detection performed. Please report any incorrect results at https://nmap.org/submit/ .
+Nmap done: 1 IP address (1 host up) scanned in 26.09 seconds
+=== NMAP SSH/TLS ALGOS ===
+Starting Nmap 7.95 ( https://nmap.org ) at 2026-12-21 02:47 +03
+Nmap scan report for 192.168.56.240
+Host is up (0.00097s latency).
+
+PORT    STATE    SERVICE
+22/tcp  open     ssh
+| ssh2-enum-algos: 
+|   kex_algorithms: (12)
+|       sntrup761x25519-sha512@openssh.com
+|       curve25519-sha256
+|       curve25519-sha256@libssh.org
+|       ecdh-sha2-nistp256
+|       ecdh-sha2-nistp384
+|       ecdh-sha2-nistp521
+|       diffie-hellman-group-exchange-sha256
+|       diffie-hellman-group16-sha512
+|       diffie-hellman-group18-sha512
+|       diffie-hellman-group14-sha256
+|       ext-info-s
+|       kex-strict-s-v00@openssh.com
+|   server_host_key_algorithms: (4)
+|       rsa-sha2-512
+|       rsa-sha2-256
+|       ecdsa-sha2-nistp256
+|       ssh-ed25519
+|   encryption_algorithms: (6)
+|       chacha20-poly1305@openssh.com
+|       aes128-ctr
+|       aes192-ctr
+|       aes256-ctr
+|       aes128-gcm@openssh.com
+|       aes256-gcm@openssh.com
+|   mac_algorithms: (10)
+|       umac-64-etm@openssh.com
+|       umac-128-etm@openssh.com
+|       hmac-sha2-256-etm@openssh.com
+|       hmac-sha2-512-etm@openssh.com
+|       hmac-sha1-etm@openssh.com
+|       umac-64@openssh.com
+|       umac-128@openssh.com
+|       hmac-sha2-256
+|       hmac-sha2-512
+|       hmac-sha1
+|   compression_algorithms: (2)
+|       none
+|_      zlib@openssh.com
+80/tcp  filtered http
+443/tcp filtered https
+MAC Address: 08:00:27:6B:92:FE (PCS Systemtechnik/Oracle VirtualBox virtual NIC)
+
+Nmap done: 1 IP address (1 host up) scanned in 13.34 seconds
+=== NMAP SSH WSL ===
+Starting Nmap 7.95 ( https://nmap.org ) at 2026-12-21 02:47 +03
+Nmap scan report for 192.168.56.1
+Host is up (0.00054s latency).
+
+PORT     STATE SERVICE
+2222/tcp open  EtherNetIP-1
+| ssh2-enum-algos: 
+|   kex_algorithms: (10)
+|       mlkem768x25519-sha256
+|       sntrup761x25519-sha512
+|       sntrup761x25519-sha512@openssh.com
+|       curve25519-sha256
+|       curve25519-sha256@libssh.org
+|       ecdh-sha2-nistp256
+|       ecdh-sha2-nistp384
+|       ecdh-sha2-nistp521
+|       ext-info-s
+|       kex-strict-s-v00@openssh.com
+|   server_host_key_algorithms: (4)
+|       rsa-sha2-512
+|       rsa-sha2-256
+|       ecdsa-sha2-nistp256
+|       ssh-ed25519
+|   encryption_algorithms: (6)
+|       chacha20-poly1305@openssh.com
+|       aes128-gcm@openssh.com
+|       aes256-gcm@openssh.com
+|       aes128-ctr
+|       aes192-ctr
+|       aes256-ctr
+|   mac_algorithms: (10)
+|       umac-64-etm@openssh.com
+|       umac-128-etm@openssh.com
+|       hmac-sha2-256-etm@openssh.com
+|       hmac-sha2-512-etm@openssh.com
+|       hmac-sha1-etm@openssh.com
+|       umac-64@openssh.com
+|       umac-128@openssh.com
+|       hmac-sha2-256
+|       hmac-sha2-512
+|       hmac-sha1
+|   compression_algorithms: (2)
+|       none
+|_      zlib@openssh.com
+MAC Address: 0A:00:27:00:00:0E (Unknown)
+
+Nmap done: 1 IP address (1 host up) scanned in 13.35 seconds
+=== WHATWEB ===
+[1m[31mERROR Opening: https://192.168.56.240 - Connection refused - connect(2) for "192.168.56.240" port 443[0m
+=== SSLSCAN ===
+[31mERROR: Could not open a connection to host 192.168.56.240 (192.168.56.240) on port 443 (connect: Connection refused).[0m
+Version: [32m2.1.5[0m
+OpenSSL 3.5.4 30 Sep 2025
+[0m
+=== NIKTO ===
+- Nikto v2.5.0
+---------------------------------------------------------------------------
+---------------------------------------------------------------------------
++ 0 host(s) tested

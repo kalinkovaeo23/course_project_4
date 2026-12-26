@@ -1,0 +1,44 @@
+=== Доля sb вынесена на сервер (вне узла обработки) ===
+Дата: 24.12.2026
+
+Хранение:
+- доля sb (для torch и paddle) хранится ТОЛЬКО на videoserver:
+  ~/gdpr-admin/sb/sb_share_{torch,paddle}.json (kate:www-data 640, каталог 750)
+- в WSL каталог ~/gdpr-project/secrets/ удалён; контейнеры больше НЕ монтируют
+  ./secrets:/run/secrets/gdpr (проверка: ls /run/secrets/gdpr -> No such file)
+- доля в контейнер не копируется: key_provider.py запрашивает её по HTTPS
+  у сервиса sb_share_service.php (Bearer X-SB-Token + одноразовый TOTP),
+  доля живёт только в памяти процесса
+
+Сервис (videoserver, /var/www/html/gdpr/sb_share_service.php):
+- action=issue: выдача доли узлу обработки по TOTP офицера СБ;
+- action=verify: сравнение доли для кнопки «Снять маску»;
+- action=status: состояние без секретов (только Bearer-токен job-api);
+- TOTP: RFC 6238, SHA1, 6 цифр, ±1 шаг, защита от повтора шага
+  (last_used_step в sb_secret.json), лимит 5 ошибок / 5 мин на IP;
+- секрет сервиса: ~/gdpr-admin/sb_secret.json (job_api_token + totp_secret_b32,
+  kate:www-data 640); секрет TOTP офицера СБ — у офицера, в контейнерах его нет;
+  для автоматических вызовов (worker) в .env WSL есть SB_TOTP_SECRET_B32.
+
+Проверки (WSL, контейнер gdpr_job_api_torch):
+  get_master_key('torch')  -> "Ключ восстановлен из 2 долей Шамира (sb — с сервера по
+    TOTP, director — Vault); на диск доли не сохраняются"; torch 32
+  get_master_key('paddle') -> paddle 32
+  fail-closed (неверный TOTP): "[torch] Доля 'sb' не получена от сервиса:
+    сервис sb вернул HTTP 401: Неверный или повторно использованный код"
+
+В WSL нет файла с долей (после переноса):
+  ls ~/gdpr-project/secrets -> No such file or directory
+  ls /run/secrets/gdpr (в контейнере) -> No such file or directory
+
+Аудит (hash-chain, audit.log): на каждое получение доли:
+  {"action":"sb_share","details":{"result":"issued","service":"torch","mfa":"totp",...}}
+отказы: denied (bad_totp / bad_token / rate_limited), verify -> verified|mismatch.
+Цепочка после операций: {"ok":true}.
+
+=== Vault HA (итог) ===
+Кластер Raft: server vault-node-2 (лидер), локальный WSL vault-node-wsl (standby).
+После сбоя/простоя серверного Vault целостные данные сохранены на WSL
+(vault/data — файловое хранилище, поднято на 8200 для панели; Raft-узел
+остановлен, данные кластера утеряны при экспериментах с кворумом — честно:
+HA-кластер сейчас из одного серверного узла + синхронизация не настроена).

@@ -1,0 +1,21 @@
+=== date ===
+2026-12-23T08:53:07+00:00
+=== new passwords (expected 200) ===
+operator=200
+security=200
+director=200
+=== old passwords (expected 401, then reset counter) ===
+operator=401
+security=401
+director=401
+=== rate limit on 127.0.0.1 (5 errors / 60 s, clean counter) ===
+attempt1=401
+attempt2=401
+attempt3=401
+attempt4=401
+attempt5=401
+attempt6=429
+=== 7th attempt headers ===
+HTTP/1.1 429 Too Many Requests
+Retry-After: 59
+=== END ===

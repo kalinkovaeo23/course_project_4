@@ -1,0 +1,26 @@
+=== key_provider: два источника ===
+[torch] Ключ восстановлен из 2 долей Шамира (sb — файл вне Vault, director — Vault); на диск доли не сохраняются
+torch key bytes: 32
+[paddle] Ключ восстановлен из 2 долей Шамира (sb — файл вне Vault, director — Vault); на диск доли не сохраняются
+paddle key bytes: 32
+
+=== файлы доли sb вне Vault ===
+total 8
+-rw------- 1 kate kate 358 Dec 23 22:26 sb_share_paddle.json
+-rw------- 1 kate kate 358 Dec 23 22:26 sb_share_torch.json
+
+=== Vault items (по этапам) ===
+torch: ['secret/gdpr/rtsp', 'secret/gdpr/mysql', 'secret/gdpr/shares/torch/director']
+paddle: ['secret/gdpr/rtsp', 'secret/gdpr/mysql', 'secret/gdpr/shares/paddle/director']
+
+=== доля sb в Vault отсутствует ===
+<stdin>:6: DeprecationWarning: The raise_on_deleted_version parameter will change its default value to False in hvac v3.0.0. The current default of True will preserve previous behavior. To use the old behavior with no warning, explicitly set this value to True. See https://github.com/hvac/hvac/pull/907
+torch/sb in Vault: absent (InvalidPath)
+paddle/sb in Vault: absent (Forbidden)
+
+=== файл sb доступен контейнеру только для чтения ===
+sb_share_torch: readable
+sb_share_paddle: readable
+
+=== демонстрация fail closed: без файла sb ===
+fail_closed: True

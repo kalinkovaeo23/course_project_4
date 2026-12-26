@@ -1,0 +1,17 @@
+=== final check after F-01..F-11 (23.12.2026) ===
+apache2=active
+mysql=active
+fail2ban=active
+http_root=301 https://192.168.56.240/
+https_root=200
+hsts=Strict-Transport-Security: max-age=31536000
+--- host ports from server ---
+2222/tcp filtered EtherNetIP-1
+8081/tcp filtered blackice-icecap
+8090/tcp open     opsmessaging
+8091/tcp open     jamlink
+8200/tcp filtered trivnet1
+--- reverse tunnel ---
+LISTEN 0      128        127.0.0.1:18081      0.0.0.0:*
+--- audit chain ---
+{"ok":true,"count":147,"last_hash":"f3d3c5741dfcbe40a74c9f011608747f1bf19534cb66baeefa1b58998419682e"}

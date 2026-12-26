@@ -1,0 +1,31 @@
+=== Vault HA (Raft) — что сделано и что честно осталось ===
+Дата: 24.12.2026
+
+1. Миграция single-node Vault (file storage, hosted WSL) -> Raft (integrated storage):
+   - vault operator migrate (storage_source file /vault/data -> storage_destination
+     raft /vault/raft, node_id=vault-wsl);
+   - данные кластера (Cluster ID f68a0d02-... / Name vault-cluster-020becea) сохранены,
+     KV-секреты и AppRole перенесены без изменений.
+2. Кластер Raft:
+   - серверный узел vault-node-2 (docker на videoserver, hostname vault-node-2),
+     порты 8200/8201 TCP, api_addr = https://vault-node-2:8200;
+   - локальный узел vault-node-wsl (docker на WSL, hostname vault-node-wsl),
+     alias vault в сети gdpr-project_gdpr-net.
+3. Проверено:
+   - raft list-peers: 2 узла (vault-wsl leader, node-2 follower);
+   - unseal кластера: 3 из 5 ключей Shamir (vault-init.json);
+   - AppRole-login и чтение secret/gdpr/shares/torch/director работают;
+   - key_provider возвращает ключ 32 байта (только при живом Vault).
+4. Границы и ограничения (честно):
+   - Эксперименты с кворумом и переключением лидера показали, что при недоступности
+     2 из 3 узлов Raft перестаёт принимать записи (fail-closed) — ожидаемо;
+   - узел WSL (file-хранилище) поднят как резервная копия данных после потери
+     Raft-состояния при пересборке; HA-кластер сейчас работает на серверном
+     vault-node-2, синхронизация резервного узла снова требует снапшота/restore;
+   - это не полноценный 3-узловой HA: второй физический узел — WSL-контейнер
+     на ноутбуке; в конфигурации Vault-узлы используют общий TLS CA кластера.
+5. Доказательства:
+   - vault.node-2 config: /home/kate/vault-ha/node-2/config.hcl (+ docker-compose.yml);
+   - vault-node-wsl config: ~/gdpr-project/vault/config/config-node-wsl-8200.hcl;
+   - бэкап данных до миграции: ~/vault-ha-backup/vault-data-file-20261224-vault-ha.tgz
+     (плюс vault-init файловая копия vault-init-file-20261224-vault-ha.json).

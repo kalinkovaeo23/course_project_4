@@ -1,0 +1,20 @@
+=== HSM — проверка возможности (24.12.2026) ===
+HSM (аппаратный модуль) на стенде ОТСУТСТВУЕТ. Заявлять «HSM есть» нельзя.
+
+Проверено:
+- softhsm2-util / pkcs11-tool на videoserver и в WSL не установлены
+  (apt: softhsm2 2.6.1-2.2ubuntu3 доступен, но для установки нужен root/sudo);
+- Vault OSS 2.2.x не поддерживает PKCS#11 auto-unseal: в бинарнике есть
+  сообщение "KMS type 'pkcs11' requires the Vault Enterprise HSM binary" —
+  auto-unseal через HSM — функция Vault Enterprise;
+- аппаратного USB-токена (YubiKey/Рутокен) на машине нет.
+
+Решение (честно):
+- ключ шифрования ROI собирается в памяти воркера из двух долей Шамира
+  (sb — сервис на сервере + TOTP; director — Vault). На диск ключ не пишется;
+- «HSM» = НЕ настроен. Возможные варианты для реальной защиты:
+  * SoftHSM2/PKCS#11 эмулятор — если нужен, но это ЭМУЛЯТОР, не аппаратный HSM,
+    и с Vault OSS auto-unseal через PKCS#11 не работает;
+  * USB-токен WebAuthn (YubiKey/Рутокен) — закрывает второй фактор (WebAuthn уже
+    реализован), но это не HSM для ключа шифрования;
+  * облачный KMS/HSM (Vault Enterprise / AWS KMS / GCP KMS) — требует аккаунта.

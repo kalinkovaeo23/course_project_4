@@ -1,0 +1,15 @@
+=== date ===
+2026-12-23T11:53:32+03:00
+/=200
+/index.php=404
+/app.js=404
+/gdpr_api_body.inc.php=403
+/cache/job_token.txt=403
+/index.html.bak-20261221-0215=403
+/unmask.php=401
+=== anonymous API ===
+/api.php?action=vault=401
+/upload.php?action=status=401
+/unmask.php=401
+/api.php?action=audit=401
+=== END ===

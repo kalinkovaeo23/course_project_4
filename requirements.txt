@@ -1,0 +1,5 @@
+# Python-зависимости узла обработки.
+# Штатный запуск — через Docker (см. README, раздел «Как запустить»).
+# Для локального окружения без Docker:
+-r wsl/ai-processor/requirements-torch.txt
+-r wsl/ai-processor/requirements-paddle.txt

@@ -1,0 +1,14 @@
+=== Vault backup archive ===
+-rwxrwxrwx 1 kate kate 264K Dec 23 22:25 /mnt/c/Users/256bit.by/gdpr-vault-backups/vault-backup-20261223-222505.tar.gz.enc
+
+=== SHA-256 ===
+28f9a1a3a155d909a07f5e31919a5a35de767e5234a78369a2d9324d9dd769ab  /mnt/c/Users/256bit.by/gdpr-vault-backups/vault-backup-20261223-222505.tar.gz.enc
+
+=== restore-check (23.12.2026) ===
+[vault-backup] проверяю контрольную сумму
+/mnt/c/Users/256bit.by/gdpr-vault-backups/vault-backup-20261223-222505.tar.gz.enc: OK
+[vault-backup] расшифровываю и распаковываю
+[vault-backup] поднимаю временный Vault на 127.0.0.1:18200
+[vault-backup] распечатываю восстановленную копию
+[vault-backup] восстановленная доля director читается (значение не выводится)
+[vault-backup] проверка восстановления прошла

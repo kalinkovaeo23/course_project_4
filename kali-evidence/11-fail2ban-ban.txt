@@ -1,0 +1,26 @@
+﻿=== FAIL2BAN LOG ===
+2026-12-02 20:18:44,321 fail2ban.jail           [774]: INFO    Creating new jail 'apache-overflows'
+2026-12-02 20:18:44,321 fail2ban.jail           [774]: INFO    Jail 'apache-overflows' uses pyinotify {}
+2026-12-02 20:18:44,383 fail2ban.jail           [774]: INFO    Jail 'apache-overflows' started
+2026-12-02 23:07:10,480 fail2ban.jail           [774]: INFO    Creating new jail 'apache-overflows'
+2026-12-02 23:07:10,480 fail2ban.jail           [774]: INFO    Jail 'apache-overflows' uses pyinotify {}
+2026-12-02 23:07:10,565 fail2ban.jail           [774]: INFO    Jail 'apache-overflows' started
+2026-12-03 06:42:28,534 fail2ban.jail           [776]: INFO    Creating new jail 'apache-overflows'
+2026-12-03 06:42:28,534 fail2ban.jail           [776]: INFO    Jail 'apache-overflows' uses pyinotify {}
+2026-12-03 06:42:28,643 fail2ban.jail           [776]: INFO    Jail 'apache-overflows' started
+2026-12-03 06:44:41,139 fail2ban.jail           [789]: INFO    Creating new jail 'apache-overflows'
+2026-12-03 06:44:41,139 fail2ban.jail           [789]: INFO    Jail 'apache-overflows' uses pyinotify {}
+2026-12-03 06:44:41,225 fail2ban.jail           [789]: INFO    Jail 'apache-overflows' started
+2026-12-20 21:54:54,074 fail2ban.jail           [792]: INFO    Creating new jail 'apache-overflows'
+2026-12-20 21:54:54,075 fail2ban.jail           [792]: INFO    Jail 'apache-overflows' uses pyinotify {}
+2026-12-20 21:54:54,200 fail2ban.jail           [792]: INFO    Jail 'apache-overflows' started
+2026-12-20 22:06:22,472 fail2ban.jail           [775]: INFO    Creating new jail 'apache-overflows'
+2026-12-20 22:06:22,472 fail2ban.jail           [775]: INFO    Jail 'apache-overflows' uses pyinotify {}
+2026-12-20 22:06:22,610 fail2ban.jail           [775]: INFO    Jail 'apache-overflows' started
+2026-12-20 23:46:52,106 fail2ban.filter         [775]: INFO    [apache-overflows] Found 192.168.56.60 - 2026-12-20 23:46:51
+2026-12-20 23:46:52,107 fail2ban.filter         [775]: INFO    [apache-overflows] Found 192.168.56.60 - 2026-12-20 23:46:51
+2026-12-20 23:46:52,112 fail2ban.actions        [775]: NOTICE  [apache-overflows] Ban 192.168.56.60
+=== APACHE ERROR ===
+[Sun Dec 20 23:46:51.791322 2026] [core:error] [pid 18937] [client 192.168.56.60:49262] AH00135: Invalid method in request EQWC / HTTP/1.1
+=== FAIL2BAN STATUS ===
+2026-12-20 23:51:19,391 fail2ban                [66059]: ERROR   Permission denied to socket: /var/run/fail2ban/fail2ban.sock, (you must be root)

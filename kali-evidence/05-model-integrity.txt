@@ -1,0 +1,35 @@
+﻿---MANIFEST---
+# SHA-256 весов моделей. Обновление: python3 verify_models.py --update
+9420a9d4933940d2202f511d45df1750e3c1546dd9efc7a3985caae3bbbf7ed2  yolov11n-face.pt
+0aec75976c56eb6f26dfb274c430620ec65137915ff1ae47c3a48c7af8afb7b2  license-plate-finetune-v1n.pt
+0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1  yolo11n.pt
+---VERIFY_CLEAN---
+OK  yolov11n-face.pt
+OK  license-plate-finetune-v1n.pt
+OK  yolo11n.pt
+Проверено моделей: 3
+---CORRUPT---
+verify_exit=1
+---WORKER_TORCH---
+Traceback (most recent call last):
+  File "/app/torch_worker.py", line 288, in <module>
+    main()
+  File "/app/torch_worker.py", line 66, in main
+    verify_models()
+  File "/app/verify_models.py", line 71, in verify_models
+    raise RuntimeError(
+RuntimeError: Модель yolo11n.pt повреждена/подменена: ожидалось 0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1, получено bec048b824de57353b2a2d18978165aa426bae9794e8cfc6243a73d6b86f41da
+---STREAM---
+  File "/usr/lib/python3.12/asyncio/base_events.py", line 687, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/app/torch_stream.py", line 425, in main
+    verify_models()
+  File "/app/verify_models.py", line 71, in verify_models
+    raise RuntimeError(
+RuntimeError: Модель yolo11n.pt повреждена/подменена: ожидалось 0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1, получено bec048b824de57353b2a2d18978165aa426bae9794e8cfc6243a73d6b86f41da
+---VERIFY_RESTORED---
+OK  yolov11n-face.pt
+OK  license-plate-finetune-v1n.pt
+OK  yolo11n.pt
+Проверено моделей: 3

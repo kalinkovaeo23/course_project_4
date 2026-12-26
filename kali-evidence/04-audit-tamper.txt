@@ -1,0 +1,11 @@
+﻿=== AUDIT TAMPER DEMO ===
+server_backup: 23 audit.log
+verify_before: {"ok":true,"count":23,"last_hash":"6a94f1ceddfd6357e529ba526891f93898c22988e833f27ba76facfebbf002cf"}
+delete_line2: deleted_2
+verify_after_delete_line2: {"ok":false,"broken_at":2,"error":"prev не совпадает с предыдущим hash"}
+restore_after_line2: 
+verify_after_restore_line2: {"ok":true,"count":23,"last_hash":"6a94f1ceddfd6357e529ba526891f93898c22988e833f27ba76facfebbf002cf"}
+delete_last: deleted_last
+verify_after_delete_last: {"ok":false,"broken_at":23,"error":"Строка удалена в конце журнала (якорь: 23 записей)"}
+restore_final: 
+verify_final: {"ok":true,"count":23,"last_hash":"6a94f1ceddfd6357e529ba526891f93898c22988e833f27ba76facfebbf002cf"}

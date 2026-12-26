@@ -1,0 +1,11 @@
+login_password_mfa_required: True http 401
+api_with_pending_session_denied: True http 401
+mfa_json_not_web_accessible: True http 403
+totp_login_success: True http 200
+api_after_mfa_allowed: True http 200
+replay_totp_denied: True http 401
+wrong_totp_denied: True http 401
+backup_code_login_success: True http 200
+backup_code_reuse_denied: True http 401
+logout_requires_mfa_again: True http 401
+mfa_rate_limit: [401, 401, 401, 429, 429] last_429 True

@@ -1,0 +1,19 @@
+# Лимиты для загрузки видео через панель.
+# Файлы бывают по 100-300 МБ, дефолтных 100M не хватает.
+# memory_limit НЕ поднимаем: на сервере всего 2 ГБ, при 256M на воркер
+# ядро убивало mysqld (OOM). Аплоад идёт потоком, память ему не нужна.
+php_value upload_max_filesize 512M
+php_value post_max_size 512M
+php_value max_execution_time 0
+php_value memory_limit 128M
+
+# Задача 1: не отдавать по HTTP исходники/старые копии — в них остались
+# старые учётные данные и устаревшие обходные эндпоинты.
+<FilesMatch "(\.bak-.*|\.old|\.inc\.php)$">
+    Require all denied
+</FilesMatch>
+
+# Библиотеки подключаются из PHP и по HTTP не нужны.
+<FilesMatch "^(auth_lib|audit_lib)\.php$">
+    Require all denied
+</FilesMatch>

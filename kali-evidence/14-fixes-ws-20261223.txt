@@ -1,0 +1,15 @@
+logins: ok
+wss_no_cookie: CLOSED code=4401 reason='Требуется вход'
+wss_operator_masked: OPEN (no_frame)
+operator_auth_grant: success=False error=Недостаточно прав
+security_auth_grant: success=True ttl=120
+wss_old_unmask_param: OPEN (no_frame)
+wss_operator_with_foreign_grant: CLOSED code=4403 reason='Недействительный grant'
+wss_bad_grant: CLOSED code=4403 reason='Недействительный grant'
+raw8081_no_cookie: ERROR ConnectionRefusedError: [Errno 111] Connect call failed ('192.168.56.1', 8081)
+director_auth_grant: success=True
+wss_director_grant: OPEN (no_frame)
+wss_revocation: connected
+wss_revocation: logout_http=200
+wss_revocation: CLOSED code=4401 reason='Требуется вход'
+elapsed=5.6s

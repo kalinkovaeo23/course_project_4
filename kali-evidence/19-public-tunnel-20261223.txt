@@ -1,0 +1,9 @@
+=== public tunnel Pinggy (23.12.2026) ===
+URL: https://bmrtv-37-212-48-90.free.pinggy.net
+HTTP 200; Set-Cookie: gdpr_sid=<redacted>; path=/; secure; HttpOnly; SameSite=Lax
+public_login_operator: http=200 success=True cookie_secure=True
+public_login_security: http=200 success=True cookie_secure=True
+public_ws_no_cookie: CLOSED code=4401 reason='Требуется вход'
+public_ws_operator: OPEN
+public_security_auth: http=200 success=True grant_len=171
+public_ws_security_grant: OPEN

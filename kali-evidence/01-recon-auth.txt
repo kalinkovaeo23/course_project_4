@@ -1,0 +1,63 @@
+=== 1. KALI ===
+Sun Dec 20 11:38:09 PM UTC 2026
+kali-pentest
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eth0             UP             192.168.56.60/24 
+eth1             UP             10.0.3.15/24 fd17:625c:f037:3:5d28:f6c5:e5b1:d5f3/64 fd17:625c:f037:3:a00:27ff:fe78:368c/64 fe80::a00:27ff:fe78:368c/64 
+default via 10.0.3.2 dev eth1 proto dhcp src 10.0.3.15 metric 100 
+10.0.3.0/24 dev eth1 proto kernel scope link src 10.0.3.15 metric 100 
+192.168.56.0/24 dev eth0 proto kernel scope link src 192.168.56.60 
+=== 2. NMAP SERVER 192.168.56.240 ===
+Starting Nmap 7.95 ( https://nmap.org ) at 2026-12-21 02:38 +03
+Nmap scan report for 192.168.56.240
+Host is up (0.00068s latency).
+Not shown: 65532 filtered tcp ports (no-response)
+PORT    STATE SERVICE
+22/tcp  open  ssh
+80/tcp  open  http
+443/tcp open  https
+
+Nmap done: 1 IP address (1 host up) scanned in 113.26 seconds
+=== 3. NMAP HOST 192.168.56.1 ===
+Starting Nmap 7.95 ( https://nmap.org ) at 2026-12-21 02:40 +03
+Nmap scan report for 192.168.56.1
+Host is up (0.0038s latency).
+
+PORT     STATE    SERVICE
+22/tcp   filtered ssh
+80/tcp   filtered http
+443/tcp  filtered https
+2222/tcp open     EtherNetIP-1
+8081/tcp open     blackice-icecap
+8090/tcp open     opsmessaging
+8091/tcp open     jamlink
+8200/tcp filtered trivnet1
+
+Nmap done: 1 IP address (1 host up) scanned in 14.83 seconds
+=== 4. WEB WITHOUT AUTH ===
+panel=200
+api_vault_anon=401
+upload_status_anon=401
+cache_job_token=403
+cache_users=403
+cache_audit=403
+unmask_anon=401
+backup_index=403
+legacy_index_php=200
+=== 5. JOB API FROM KALI ===
+jobapi_health=200
+jobapi_status_no_token=401
+paddle_status_no_token=401
+=== 6. OPERATOR RBAC ===
+login_operator=200
+me_operator={"logged_in":true,"user":"operator","role":"operator"}
+api_auth_operator=403
+upload_submit_operator=403
+unmask_operator=403
+audit_operator=200
+audit_verify_operator=200
+=== 7. TLS CERT ===
+subject=C=BY, ST=Grodno, L=Grodno, O=GDPR Lab, OU=Video Security, CN=videoserver
+issuer=C=BY, ST=Grodno, L=Grodno, O=GDPR Lab, OU=Security, CN=GDPR Lab Root CA
+X509v3 Subject Alternative Name: 
+    DNS:videoserver, DNS:localhost, IP Address:192.168.56.50, IP Address:127.0.0.1
