@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 /**
  * Задача 1. Сессия PHP и RBAC панели GDPR.
  * Подключается из auth.php, api.php, upload.php.
@@ -118,6 +118,14 @@ function b64url_encode($s) {
     return rtrim(strtr(base64_encode($s), '+/', '-_'), '=');
 }
 
+function b64url_decode($s) {
+    $s = strtr((string)$s, '-_', '+/');
+    $pad = strlen($s) % 4;
+    if ($pad) $s .= str_repeat('=', 4 - $pad);
+    $out = base64_decode($s, true);
+    return $out === false ? null : $out;
+}
+
 /** Подписать grant для role security/director; null, если секрет не настроен. */
 function ws_grant_for($user) {
     $secret = ws_grant_secret();
@@ -134,6 +142,63 @@ function ws_grant_for($user) {
     ];
     $p = b64url_encode(json_encode($payload, JSON_UNESCAPED_UNICODE));
     return $p . '.' . b64url_encode(hash_hmac('sha256', $p, $secret, true));
+}
+
+/* ===== Архив: отдельный grant на оригинал выбранной записи =====
+ * Используем производный ключ от ws_grant_secret, чтобы grant архива нельзя
+ * было предъявить живому WebSocket и наоборот. Payload дополнительно
+ * привязан к job, логину и роли. */
+define('ARCHIVE_GRANT_TTL', 120);
+define('ARCHIVE_PLAY_TTL', 600);   // окно воспроизведения после проверки доли
+
+function archive_grant_key() {
+    $secret = ws_grant_secret();
+    if ($secret === '') return '';
+    return hash_hmac('sha256', 'archive-grant-v1', $secret, true);
+}
+
+function archive_grant_for($user, $job) {
+    $key = archive_grant_key();
+    if ($key === '' || !in_array($user['role'] ?? '', ['security', 'director'], true)) {
+        return null;
+    }
+    if (!is_string($job) || preg_match('/^[A-Za-z0-9_-]{8,64}$/', $job) !== 1) return null;
+    $now = time();
+    $payload = [
+        'sub'  => $user['login'],
+        'role' => $user['role'],
+        'job'  => $job,
+        'kind' => 'archive',
+        'iat'  => $now,
+        'exp'  => $now + ARCHIVE_GRANT_TTL,
+        'jti'  => bin2hex(random_bytes(8)),
+    ];
+    $p = b64url_encode(json_encode($payload, JSON_UNESCAPED_UNICODE));
+    return $p . '.' . b64url_encode(hash_hmac('sha256', $p, $key, true));
+}
+
+/** Проверка archive-grant; $user (если передан) должен совпасть с sub/role. */
+function archive_grant_verify($grant, $job, $user = null) {
+    $key = archive_grant_key();
+    if ($key === '' || !is_string($grant) || strpos($grant, '.') === false) return null;
+    $parts = explode('.', $grant, 2);
+    if (count($parts) !== 2) return null;
+    list($p, $sig) = $parts;
+    $want = b64url_encode(hash_hmac('sha256', $p, $key, true));
+    if (!hash_equals($want, $sig)) return null;
+    $raw = b64url_decode($p);
+    if ($raw === null) return null;
+    $payload = json_decode($raw, true);
+    if (!is_array($payload)) return null;
+    if (($payload['kind'] ?? '') !== 'archive') return null;
+    if (($payload['job'] ?? '') !== $job) return null;
+    if (empty($payload['exp']) || (int)$payload['exp'] < time()) return null;
+    if (!in_array($payload['role'] ?? '', ['security', 'director'], true)) return null;
+    if ($user !== null) {
+        if (($payload['sub'] ?? '') !== ($user['login'] ?? '')) return null;
+        if (($payload['role'] ?? '') !== ($user['role'] ?? '')) return null;
+    }
+    return $payload;
 }
 
 /** Проверка shared-секрета для служебного endpoint'а аудита WS. */

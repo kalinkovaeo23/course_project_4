@@ -33,6 +33,8 @@ auth_require_login();
 
 $TORCH_API  = getenv('TORCH_API')  ?: 'http://192.168.56.1:8090';
 $PADDLE_API = getenv('PADDLE_API') ?: 'http://192.168.56.1:8091';
+$ARCHIVE_RESULTS = __DIR__ . '/results/';
+$ARCHIVE_JOBS    = __DIR__ . '/jobs/';
 $gns3_host  = '192.168.56.101';
 
 /** Токен job-api (задача 3): лежит в cache/, не в репозитории и не в коде. */
@@ -54,6 +56,70 @@ function api_json($url, $timeout = 10) {
     }
     $j = json_decode($raw, true);
     return is_array($j) ? $j : null;
+}
+
+/**
+ * Проверка одной доли Шамира через job-api /authcheck.
+ * Возвращает ['match' => bool, 'reason' => string|null, 'error' => string].
+ * reason: null — проверка выполнена, иначе причина, по которой её нет.
+ */
+function authcheck_share($holder, $value) {
+    global $TORCH_API;
+    $url = $TORCH_API . '/authcheck?holder=' . rawurlencode($holder)
+         . '&value=' . urlencode($value);
+    $j = api_json($url, 15);
+    if ($j === null) {
+        return ['match' => false, 'reason' => 'bridge_unavailable', 'error' => 'Мост WSL недоступен (8090)'];
+    }
+    if (empty($j['ok'])) {
+        return ['match' => false, 'reason' => 'vault_unavailable',
+                'error' => (string)($j['error'] ?? 'Vault недоступен')];
+    }
+    return ['match' => !empty($j['match']), 'reason' => null, 'error' => ''];
+}
+
+/**
+ * Модель 2 из 2: для снятия маски нужны ОБЕ доли — director и sb.
+ * Значения долей приходят в POST: share_director и share_sb.
+ * Возвращает ['ok' => bool, 'reason' => string, 'error' => string|null,
+ *             'detail' => array] — в detail только факты совпадения, не доли.
+ */
+function verify_two_shares() {
+    $dir = trim((string)($_POST['share_director'] ?? ''));
+    $sb  = trim((string)($_POST['share_sb'] ?? ''));
+    if ($dir === '' || $sb === '') {
+        return ['ok' => false, 'reason' => 'empty_key',
+                'error' => 'Нужны обе доли: директора и службы безопасности',
+                'detail' => ['director_provided' => $dir !== '', 'sb_provided' => $sb !== '']];
+    }
+    $rd = authcheck_share('director', $dir);
+    $rs = authcheck_share('sb', $sb);
+    $detail = [
+        'director_match' => (bool)$rd['match'],
+        'sb_match'       => (bool)$rs['match'],
+    ];
+    if ($rd['reason'] === 'bridge_unavailable' || $rs['reason'] === 'bridge_unavailable') {
+        return ['ok' => false, 'reason' => 'bridge_unavailable',
+                'error' => 'Мост WSL недоступен (8090)', 'detail' => $detail];
+    }
+    if ($rd['reason'] !== null || $rs['reason'] !== null) {
+        return ['ok' => false, 'reason' => 'vault_unavailable',
+                'error' => $rd['error'] !== '' ? $rd['error'] : ($rs['error'] !== '' ? $rs['error'] : 'Vault недоступен'),
+                'detail' => $detail];
+    }
+    if ($rd['match'] && $rs['match']) {
+        return ['ok' => true, 'reason' => 'ok', 'error' => null, 'detail' => $detail];
+    }
+    if (!$rd['match'] && !$rs['match']) {
+        return ['ok' => false, 'reason' => 'wrong_both',
+                'error' => 'Неверные доли директора и службы безопасности', 'detail' => $detail];
+    }
+    if (!$rd['match']) {
+        return ['ok' => false, 'reason' => 'wrong_director',
+                'error' => 'Неверная доля директора', 'detail' => $detail];
+    }
+    return ['ok' => false, 'reason' => 'wrong_sb',
+            'error' => 'Неверная доля службы безопасности', 'detail' => $detail];
 }
 
 $response = ['success' => false, 'error' => 'Неизвестное действие'];
@@ -122,7 +188,7 @@ elseif ($action === 'honeypot') {
     if (trim($raw) === '') {
         // запасной путь: прямой ssh (сработает, если у www-data появится ключ)
         $logPath = '/home/gns3/cowrie/logs/cowrie.json';
-        $cmd = "ssh -o BatchMode=yes -o StrictHostKeyChecking=no -o ConnectTimeout=5 gns3@{$GNS3_HOST} "
+        $cmd = "ssh -o BatchMode=yes -o StrictHostKeyChecking=no -o ConnectTimeout=5 gns3@{$gns3_host} "
              . "'tail -100 {$logPath} 2>/dev/null' 2>&1";
         $raw = (string)@shell_exec($cmd);
         $source = 'ssh';
@@ -261,40 +327,144 @@ elseif ($action === 'audit_verify') {
     $response = audit_verify();
 }
 
-// 8. СНЯТИЕ МАСКИ — проверка доли Шамира идёт внутри WSL, сюда только ответ
-elseif ($action === 'auth') {
-    // Задача 1: роль берём ТОЛЬКО из сессии, а не из POST.
-    $me = auth_require_role(['security', 'director']);
-    $role = $me['role'];
-    $password = trim((string)($_POST['password'] ?? ''));
+// 7b. АРХИВ — список готовых замаскированных записей.
+// Оригиналы и результаты напрямую не отдаются (jobs/ и results/ закрыты);
+// замаскированный ролик смотрится через media.php, оригинал — через
+// archive_file.php после проверки доли.
+elseif ($action === 'archive') {
+    $items = [];
+    foreach (glob($ARCHIVE_RESULTS . 'job_*.mp4') ?: [] as $f) {
+        $base = basename($f);
+        if (!preg_match('/^job_([A-Za-z0-9_-]{8,64})\.mp4$/', $base, $m)) continue;
+        $job = $m[1];
+        $just = @filesize($f) ?: 0;
+        if ($just <= 0) continue;
+        $input = $ARCHIVE_JOBS . $job . '/input.mp4';
+        $has_input = is_file($input);
+        $live_meta = null;
+        $lf = $ARCHIVE_JOBS . $job . '/live.json';
+        if (is_readable($lf)) {
+            $tmpm = @json_decode((string)@file_get_contents($lf), true);
+            if (is_array($tmpm)) $live_meta = $tmpm;
+        }
+        $created = ($live_meta && !empty($live_meta['start_ts']))
+            ? (int)$live_meta['start_ts']
+            : ($has_input ? @filemtime($input) : @filemtime($f));
+        if (!$created) $created = @filemtime($f) ?: 0;
 
-    $holder = ['director' => 'director', 'security' => 'sb'][$role] ?? null;
-    if ($holder === null || $password === '') {
-        audit_log('unmask', ['result' => 'failed', 'reason' => 'empty_key']);
-        $response = ['success' => false, 'error' => 'Не указана роль или ключ'];
+        $duration = 0;
+        if ($live_meta && !empty($live_meta['start_ts']) && !empty($live_meta['end_ts'])) {
+            $duration = max(0, (int)$live_meta['end_ts'] - (int)$live_meta['start_ts']);
+        }
+
+        $objects = 0;
+        $of = $ARCHIVE_JOBS . $job . '/objects.txt';
+        if (is_readable($of)) $objects = max(0, (int)trim((string)file_get_contents($of)));
+
+        $max_frames = 200;
+        $mf = $ARCHIVE_JOBS . $job . '/max_frames.txt';
+        if (is_readable($mf)) $max_frames = max(0, (int)trim((string)file_get_contents($mf)));
+
+        $name = '';
+        $nf = $ARCHIVE_JOBS . $job . '/orig_name.txt';
+        if (is_readable($nf)) $name = trim((string)file_get_contents($nf));
+
+        $items[] = [
+            'job' => $job,
+            'name' => $name,
+            'created_ts' => (int)$created,
+            'masked_size' => (int)$just,
+            'original_size' => $has_input ? (int)@filesize($input) : 0,
+            'objects' => $objects,
+            'max_frames' => $max_frames,
+            'unmask_available' => $has_input,
+            'source' => $live_meta ? 'live' : 'upload',
+            'duration' => $duration,
+        ];
+    }
+    usort($items, function ($a, $b) {
+        return ($b['created_ts'] <=> $a['created_ts']) ?: strcmp($b['job'], $a['job']);
+    });
+    $response = ['success' => true, 'items' => $items, 'count' => count($items)];
+}
+
+// 7c. АРХИВ — проверка долей и выдача короткого grant на оригинал выбранной
+// записи. Модель 2 из 2: нужны обе доли — director и sb; сравнение идёт
+// в WSL (job-api /authcheck), как и для эфира.
+elseif ($action === 'archive_unmask') {
+    $me = auth_require_role(['security', 'director']);
+    $job = trim((string)($_POST['job'] ?? ''));
+
+    $valid_job = preg_match('/^[A-Za-z0-9_-]{8,64}$/', $job) === 1
+        && is_file($ARCHIVE_RESULTS . 'job_' . $job . '.mp4')
+        && is_file($ARCHIVE_JOBS . $job . '/input.mp4');
+    if (!$valid_job) {
+        audit_log('archive_unmask', ['result' => 'failed', 'reason' => 'bad_job', 'job' => $job]);
+        $response = ['success' => false, 'error' => 'Запись архива не найдена'];
     } else {
-        $url = $TORCH_API . '/authcheck?holder=' . $holder . '&value=' . urlencode($password);
-        $j = api_json($url, 15);
-        if ($j === null) {
-            audit_log('unmask', ['result' => 'error', 'reason' => 'bridge_unavailable']);
-            $response = ['success' => false, 'error' => 'Мост WSL недоступен (8090)'];
-        } elseif (!empty($j['ok']) && !empty($j['match'])) {
-            $grant = ws_grant_for($me);
-            if ($grant === null) {
-                audit_log('unmask', ['result' => 'error', 'reason' => 'ws_secret_missing']);
-                $response = ['success' => false,
-                             'error' => 'WebSocket-секрет не настроен (cache/ws_grant_secret.txt)'];
-            } else {
-                audit_log('unmask', ['result' => 'success', 'grant_ttl' => WS_GRANT_TTL]);
-                $response = ['success' => true, 'message' => 'Доступ разрешён',
-                             'grant' => $grant, 'expires_in' => WS_GRANT_TTL];
-            }
-        } elseif (!empty($j['ok'])) {
-            audit_log('unmask', ['result' => 'failed', 'reason' => 'wrong_key']);
-            $response = ['success' => false, 'error' => 'Неверный ключ'];
+        $v = verify_two_shares();
+        if (!$v['ok']) {
+            $isError = in_array($v['reason'], ['bridge_unavailable', 'vault_unavailable'], true);
+            audit_log('archive_unmask', [
+                'result' => $isError ? 'error' : 'failed',
+                'reason' => $v['reason'],
+                'job'    => $job,
+                'shares' => $v['detail'],
+                'mode'   => 'two_of_two',
+            ]);
+            $response = ['success' => false, 'error' => $v['error']];
         } else {
-            audit_log('unmask', ['result' => 'error', 'reason' => 'vault_unavailable']);
-            $response = ['success' => false, 'error' => $j['error'] ?? 'Vault недоступен'];
+            $grant = archive_grant_for($me, $job);
+            if ($grant === null) {
+                audit_log('archive_unmask', ['result' => 'error', 'reason' => 'grant_secret_missing', 'job' => $job]);
+                $response = ['success' => false, 'error' => 'Секрет grant не настроен (cache/ws_grant_secret.txt)'];
+            } else {
+                audit_log('archive_unmask', ['result' => 'success', 'job' => $job,
+                                             'shares' => $v['detail'],
+                                             'mode' => 'two_of_two',
+                                             'grant_ttl' => ARCHIVE_GRANT_TTL,
+                                             'play_ttl' => ARCHIVE_PLAY_TTL]);
+                $response = [
+                    'success' => true,
+                    'message' => 'Доступ к оригиналу разрешён',
+                    'grant' => $grant,
+                    'expires_in' => ARCHIVE_GRANT_TTL,
+                    'play_ttl' => ARCHIVE_PLAY_TTL,
+                    'url' => 'archive_file.php?job=' . rawurlencode($job)
+                           . '&grant=' . rawurlencode($grant),
+                ];
+            }
+        }
+    }
+}
+
+// 8. СНЯТИЕ МАСКИ — модель 2 из 2: проверяются обе доли (director и sb)
+// внутри WSL, сюда только результат. Роль по-прежнему берётся из сессии.
+elseif ($action === 'auth') {
+    $me = auth_require_role(['security', 'director']);
+    $v = verify_two_shares();
+    if (!$v['ok']) {
+        $isError = in_array($v['reason'], ['bridge_unavailable', 'vault_unavailable'], true);
+        audit_log('unmask', [
+            'result' => $isError ? 'error' : 'failed',
+            'reason' => $v['reason'],
+            'shares' => $v['detail'],
+            'mode'   => 'two_of_two',
+        ]);
+        $response = ['success' => false, 'error' => $v['error']];
+    } else {
+        $grant = ws_grant_for($me);
+        if ($grant === null) {
+            audit_log('unmask', ['result' => 'error', 'reason' => 'ws_secret_missing']);
+            $response = ['success' => false,
+                         'error' => 'WebSocket-секрет не настроен (cache/ws_grant_secret.txt)'];
+        } else {
+            audit_log('unmask', ['result' => 'success',
+                                 'shares' => $v['detail'],
+                                 'mode' => 'two_of_two',
+                                 'grant_ttl' => WS_GRANT_TTL]);
+            $response = ['success' => true, 'message' => 'Доступ разрешён',
+                         'grant' => $grant, 'expires_in' => WS_GRANT_TTL];
         }
     }
 }

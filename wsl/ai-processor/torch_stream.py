@@ -12,6 +12,7 @@ CAMERA_URL = os.getenv("CAMERA_URL", "http://192.168.100.208:8080/stream")
 #   snapshot — тянем /snapshot по одному кадру (нет накопления, минимальная задержка)
 #   stream   — VideoCapture по MJPEG/RTSP (может буферизовать секунды)
 CAMERA_MODE = os.getenv("CAMERA_MODE", "snapshot").strip().lower()
+CAMERA_IS_HTTP = urlparse(CAMERA_URL).scheme in ("http", "https")
 SNAPSHOT_URL = os.getenv("SNAPSHOT_URL", "")
 CAM_MAX_FPS = float(os.getenv("CAM_MAX_FPS", "20"))
 WS_PORT = int(os.getenv("WS_PORT", "8081"))
@@ -30,6 +31,13 @@ WS_GRANT_SECRET = os.getenv("WS_GRANT_SECRET", "")
 WS_CA_CERT = os.getenv("WS_CA_CERT", "/vault/certs/gdpr-ca.crt")
 WS_SESSION_CHECK_INTERVAL = float(os.getenv("WS_SESSION_CHECK_INTERVAL", "10"))
 
+# Архив прямого эфира: сегменты input/masked уходят на live_upload.php.
+LIVE_ARCHIVE_ENABLED = os.getenv("LIVE_ARCHIVE_ENABLED", "0") == "1"
+LIVE_SEGMENT_SECONDS = int(os.getenv("LIVE_SEGMENT_SECONDS", "60"))
+LIVE_FPS = float(os.getenv("LIVE_FPS", "15"))
+CALLBACK_SECRET = os.getenv("CALLBACK_SECRET", "")
+LIVE_ARCHIVE_URL = os.getenv("LIVE_ARCHIVE_URL", "") or (PANEL_URL + "/live_upload.php")
+
 latest_raw = None; raw_seq = 0; raw_ts = 0.0
 # Маскированный и немаскированный кадры кодируются раздельно: снятие маски
 # одним авторизованным клиентом не должно раскрывать поток остальным.
@@ -40,6 +48,25 @@ cam_fps = 0.0; proc_fps = 0.0
 current_boxes = []
 lock = threading.Lock()
 boxes_lock = threading.Lock()
+
+live_orig_recorder = None
+live_mask_recorder = None
+if LIVE_ARCHIVE_ENABLED:
+    try:
+        from live_recorder import LiveSegmentClock, StreamRecorder
+        _live_clock = LiveSegmentClock(LIVE_SEGMENT_SECONDS)
+        live_orig_recorder = StreamRecorder(
+            "input", _live_clock, LIVE_ARCHIVE_URL, WS_CA_CERT,
+            CALLBACK_SECRET, fps=LIVE_FPS, segment_seconds=LIVE_SEGMENT_SECONDS)
+        live_mask_recorder = StreamRecorder(
+            "masked", _live_clock, LIVE_ARCHIVE_URL, WS_CA_CERT,
+            CALLBACK_SECRET, fps=LIVE_FPS, segment_seconds=LIVE_SEGMENT_SECONDS)
+        print(f"[LIVE-REC] архив эфира включён: {LIVE_ARCHIVE_URL}, "
+              f"сегмент {LIVE_SEGMENT_SECONDS} с, {LIVE_FPS} fps", flush=True)
+    except Exception as e:
+        print(f"[LIVE-REC] не запущен: {e}", flush=True)
+        live_orig_recorder = None
+        live_mask_recorder = None
 
 
 def draw_osd(frame):
@@ -125,6 +152,11 @@ def reader_thread():
             misses = 0
             with lock:
                 latest_raw = frame; raw_seq += 1; raw_ts = time.time()
+            if live_orig_recorder is not None:
+                try:
+                    live_orig_recorder.write(frame)
+                except Exception as e:
+                    print(f"[LIVE-REC] input: {e}", flush=True)
             read_n += 1
             now = time.time()
             if now - t_read >= 5:
@@ -256,6 +288,11 @@ def process_stream():
             cv2.rectangle(masked, (int(x1), int(y1)), (int(x2), int(y2)), (0, 0, 0), -1)
         if SHOW_OSD:
             draw_osd(masked)
+        if live_mask_recorder is not None:
+            try:
+                live_mask_recorder.write(masked)
+            except Exception as e:
+                print(f"[LIVE-REC] masked: {e}", flush=True)
         ok, jpeg = cv2.imencode('.jpg', masked, [cv2.IMWRITE_JPEG_QUALITY, JPEG_QUALITY])
         if ok:
             with lock:
@@ -298,7 +335,7 @@ def _panel_get(path, cookie=None):
         headers["Cookie"] = cookie
     req = urllib.request.Request(PANEL_URL + path, headers=headers)
     with urllib.request.urlopen(req, timeout=10, context=_ssl_context()) as r:
-        return json.loads(r.read().decode("utf-8"))
+        return json.loads(r.read().decode("utf-8-sig"))
 
 
 def validate_session(cookie):
@@ -564,6 +601,9 @@ def capture_supervisor():
     """Держит эфир живым: snapshot (низкая задержка) с автоматическим откатом
     на mjpeg, если телефон перестаёт отвечать на частые запросы, и обратно."""
     mode = CAMERA_MODE if CAMERA_MODE in ("snapshot", "mjpeg", "stream") else "snapshot"
+    if not CAMERA_IS_HTTP and mode != "stream":
+        print(f"[TORCH-STREAM] {CAMERA_URL} — не HTTP, режим {mode} недоступен; переключаю на stream", flush=True)
+        mode = "stream"
     while True:
         try:
             print(f"[TORCH-STREAM] захват в режиме {mode}", flush=True)
@@ -576,7 +616,12 @@ def capture_supervisor():
             time.sleep(1)
         except Exception as e:
             print(f"[TORCH-STREAM] режим {mode} сдался: {e}", flush=True)
-            mode = "mjpeg" if mode != "mjpeg" else "snapshot"
+            if CAMERA_IS_HTTP:
+                mode = "mjpeg" if mode != "mjpeg" else "snapshot"
+            else:
+                # RTSP/RTMP: snapshot/mjpeg по такому URL не работают;
+                # reader_thread сам переподключается, поэтому остаёмся в stream.
+                mode = "stream"
             time.sleep(3)
 
 

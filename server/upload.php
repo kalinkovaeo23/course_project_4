@@ -28,6 +28,7 @@ ini_set('display_errors', '0');
 error_reporting(E_ALL);
 set_time_limit(0);
 require __DIR__ . '/auth_lib.php';
+require __DIR__ . '/media_lib.php';
 
 $TORCH_API  = getenv('TORCH_API')  ?: 'http://192.168.56.1:8090';
 $PADDLE_API = getenv('PADDLE_API') ?: 'http://192.168.56.1:8091';
@@ -165,7 +166,11 @@ function fetch_masked($JOB_API_TORCH, $JOBS, $job) {
 
 /** Поставить этап 2 (paddle). Он сам заберёт masked.mp4 с сервера. */
 function enqueue_paddle($PADDLE_API, $PUBLIC, $SELF, $JOBS, $job, $size) {
-    $src = $PUBLIC . '/jobs/' . $job . '/masked.mp4';
+    $signed = media_signed_url($job, 'masked', 3600);
+    if ($signed === '') {
+        return [false, 'не настроен секрет медиа (cache/callback_secret.txt)'];
+    }
+    $src = $PUBLIC . '/' . $signed;
     $cb  = $SELF . '?action=finalize&job=' . $job;
     // тот же лимит кадров, что выбрал пользователь на первом этапе
     $mf_file = $JOBS . $job . '/max_frames.txt';
@@ -262,7 +267,23 @@ if ($action === 'submit') {
              'error' => 'Файл недогрузился: на сервере ' . $size . ' байт, браузер отправил ' . $client_size . '. Попробуй ещё раз']);
     }
 
-    $public_url = $PUBLIC . '/jobs/' . $job . '/input.mp4';
+    $orig_name = '';
+    if (!empty($_FILES['video']['name'])) {
+        $orig_name = basename((string)$_FILES['video']['name']);
+    } elseif (!empty($_POST['zm_event'])) {
+        $orig_name = 'ZoneMinder #' . preg_replace('/\D/', '', (string)$_POST['zm_event']);
+    }
+    if ($orig_name !== '') {
+        $orig_name = str_replace(["\r", "\n", "\0"], ' ', $orig_name);
+        @file_put_contents($job_dir . 'orig_name.txt', substr($orig_name, 0, 200));
+    }
+
+    $signed = media_signed_url($job, 'input', 3600);
+    if ($signed === '') {
+        @unlink($local);
+        out(['success' => false, 'error' => 'Не настроен секрет медиа (cache/callback_secret.txt)']);
+    }
+    $public_url = $PUBLIC . '/' . $signed;
     $cb = $SELF . '?action=advance&job=' . $job;
     // 0 = всё видео целиком, 200 = только начало (быстро)
     $max_frames = isset($_POST['max_frames']) ? max(0, (int)$_POST['max_frames']) : 200;
@@ -328,6 +349,7 @@ if ($action === 'status') {
         $f = $RESULTS . 'job_' . $job . '.mp4';
         out(['success' => true, 'job' => $job, 'state' => 'done', 'percent' => 100,
              'video_filename' => 'job_' . $job . '.mp4',
+             'video_url' => 'media.php?job=' . rawurlencode($job),
              'objects' => is_file($JOBS . $job . '/objects.txt') ? (int)file_get_contents($JOBS . $job . '/objects.txt') : 0]);
     }
 
@@ -354,7 +376,9 @@ if ($action === 'status') {
     }
     phase_set($JOBS, $job, 'done');
     out(['success' => true, 'job' => $job, 'state' => 'done', 'percent' => 100,
-         'video_filename' => 'job_' . $job . '.mp4', 'objects' => (int)($st['objects'] ?? 0)]);
+         'video_filename' => 'job_' . $job . '.mp4',
+         'video_url' => 'media.php?job=' . rawurlencode($job),
+         'objects' => (int)($st['objects'] ?? 0)]);
 }
 
 // ---------- 3. Callback от WSL: этап 1 готов -> запускаем этап 2 ----------
